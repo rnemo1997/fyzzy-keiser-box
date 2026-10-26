@@ -7,11 +7,11 @@
 //
 // Library: "OneWireHub" by orgua  ->  https://github.com/orgua/OneWireHub
 //
-// IMPORTANT: pick the device class that matches the family code you read with
-// esp32-reader.ino. Start with the closest EEPROM family; if the A300 rejects
-// it, we add/adjust the device profile in OneWireHub. The eChip is family 0x0C
-// (dataChip) — confirm on-site. DS2433 (0x23) / DS2431 (0x2D) are the nearest
-// ready-made EEPROM emulations to try first.
+// IMPORTANT: the eChip dataChip is a DS1996 — family 0x0C, 8 KB NV-RAM (confirm
+// on-site with esp32-reader.ino). The emulator must present as a DS1996. If
+// OneWireHub has no DS1996 profile yet, add one (8 KB memory + the standard
+// read/write-memory commands) — the DS2433 below is only a stand-in to check
+// whether the A300 talks to us at all on first contact.
 //
 // ⚠️ Same 3.3 V vs 5 V bus caution as the reader — level-shift if needed.
 

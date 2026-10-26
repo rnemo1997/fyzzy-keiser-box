@@ -23,7 +23,7 @@ Fyzzy komt. Dit mapje bevat alles om op de testlocatie te beginnen.
 - **RJ11/RJ12-breakout** naar schroefterminal (6P6C) + patchkabel — https://www.winford.com/products/brk6p6c4b.php (goedkoper via AliExpress)
 - **Multimeter** (elke multimeter) + **4,7 kΩ** weerstand, dupont-draad, breadboard (elke elektronica-shop/starterkit).
 - *(optioneel)* **DS9490R** USB-1-Wire-adapter — echte chip valideren met Keiser's MIT-library — https://www.ibuttonlink.com/products/ds9490r (datasheet: https://www.analog.com/en/products/ds9490.html)
-- 🔑 **Eén echte Keiser eChip** — via Alwin/Keiser. Zonder chip: wél pinout/idle meten, níét het schrijf-protocol opnemen.
+- 🔑 **Referentiechip** — hoeft GEEN Keiser-merkchip te zijn. De dataChip is een standaard **DS1996(L-F5+)** iButton (family `0x0C`, 8 KB NV-RAM). Een blanco DS1996 wordt door de A300 zelf geformatteerd (beide duimknoppen) en is dan bruikbaar. Generiek te koop: https://www.ibuttonshop.com/ds1996l-f5 (EU) · https://www.ibuttonlink.com/products/ds1996l (US) · Mouser/Digikey (`DS1996L-F5+`). Bevestig family `0x0C` met stap 2 vóór je er meerdere koopt. Evt. key-fob-houder **DS9093** om 'm fysiek in de slot te steken (niet nodig voor bus-tappen/emuleren).
 
 ## ⚠️ Veiligheid eerst — vóór je een ESP32 aansluit
 1. **Meet de busspanning** op de datalijn (t.o.v. GND). 1-Wire kan **5 V** zijn.
