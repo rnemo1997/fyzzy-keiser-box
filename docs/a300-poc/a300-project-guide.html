@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A300 naar Fyzzy — Projectgids</title>
+<meta name="description" content="Complete gids: van de Keiser A300-machine naar data in Fyzzy. Waarom, architectuur, wat kopen (met links), wat bouwen, de ontwikkelfasen en risico's.">
+<style>
+  :root{
+    --purple:#6B2D8E;--purple-ink:#4A1E63;--ink:#1A1523;--muted:#6B6577;
+    --line:#E6E1EC;--amber-bg:#FBF3E2;--amber-border:#E0B872;--amber-ink:#8A5A10;
+    --green-bg:#EAF6EE;--green-border:#9ED3AF;--green-ink:#1E7A43;
+    --tint:#F4EEF8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);font-size:10.5pt;line-height:1.5;}
+  .doc{max-width:180mm;margin:0 auto;padding:16mm 0;}
+  header.brand{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+  .logo{display:flex;flex-direction:column;gap:5px;}
+  .logo img{height:38px;width:auto;}
+  .slogan{font-size:9px;color:var(--muted);}
+  .doc-ref{text-align:right;font-size:9px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;}
+  .doc-ref strong{color:var(--purple);display:block;letter-spacing:1px;}
+  h1{font-size:26px;margin:14px 0 2px;letter-spacing:-.4px;}
+  .lede{color:var(--purple);font-weight:600;font-size:12.5px;margin:0 0 12px;}
+  h2{font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--purple-ink);margin:20px 0 9px;border-bottom:2px solid var(--line);padding-bottom:5px;}
+  h3{margin:1px 0 3px;font-size:11.5px;}
+  p{margin:0 0 9px;}
+  ul{margin:0 0 9px;padding-left:18px;}li{margin:2px 0;}
+  a{color:var(--purple);text-decoration:none;border-bottom:1px solid var(--line);}
+  code{font-family:var(--mono);font-size:9.5px;background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--purple-ink);}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;}
+  .node{border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-weight:700;font-size:11px;background:var(--tint);}
+  .node small{display:block;font-weight:500;color:var(--muted);font-size:9px;}
+  .arrow{color:var(--purple);font-weight:800;font-size:15px;}
+  table{width:100%;border-collapse:collapse;margin:4px 0 10px;font-size:9.5px;}
+  th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;}
+  th{background:var(--tint);font-size:8.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--purple-ink);}
+  .tag{display:inline-block;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:999px;}
+  .ess{background:#EDE3F5;color:var(--purple-ink);}
+  .opt{background:#EEE;color:#555;}
+  .done{background:var(--green-bg);color:var(--green-ink);}
+  .todo{background:var(--amber-bg);color:var(--amber-ink);}
+  .callout{border-left:3px solid var(--purple);background:var(--tint);padding:10px 13px;border-radius:0 8px 8px 0;margin:11px 0;}
+  .callout.amber{border-left-color:var(--amber-border);background:var(--amber-bg);}
+  .callout.green{border-left-color:var(--green-border);background:var(--green-bg);}
+  .callout .k{font-size:8.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--purple-ink);}
+  .callout.amber .k{color:var(--amber-ink);}.callout.green .k{color:var(--green-ink);}
+  .callout p{margin:4px 0 0;font-size:10px;}
+  ol.phases{list-style:none;counter-reset:p;margin:0;padding:0;}
+  ol.phases>li{counter-increment:p;display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line);break-inside:avoid;}
+  ol.phases>li:last-child{border-bottom:0;}
+  ol.phases>li::before{content:"F" counter(p);flex:0 0 auto;min-width:26px;height:26px;padding:0 5px;border-radius:13px;background:var(--purple);color:#fff;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .pb h3{display:flex;gap:8px;align-items:baseline;}
+  .pb p{margin:0;font-size:10px;color:#342E40;}
+  section{break-inside:avoid;}
+  .src{font-size:9px;}
+  footer{margin-top:16px;padding-top:7px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:8.5px;color:var(--muted);}
+  @media screen{body{background:#ECE8F0;}.doc{background:#fff;box-shadow:0 2px 16px rgba(0,0,0,.12);margin:20px auto;padding:16mm;width:210mm;}}
+  @media print{@page{size:A4;margin:13mm 15mm;}}
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="brand">
+    <div class="logo"><img src="logo-fyzzy.svg" alt="Fyzzy"><div class="slogan">Health &amp; Performance Platform</div></div>
+    <div class="doc-ref"><strong>Projectgids</strong>Keiser A300 → Fyzzy<br>Intern — v1.0</div>
+  </header>
+
+  <h1>Keiser A300 → Fyzzy</h1>
+  <p class="lede">Van de A300-machine naar het cliënt-dossier: waarom, wat kopen, wat bouwen, en de weg ernaartoe.</p>
+  <p><strong>Einddoel:</strong> de trainingsdata van Keiser <strong>A300</strong>-machines komt — net als de A400 — automatisch in het cliënt-dossier in Fyzzy, via <strong>één Bridge</strong> die beide lijnen bedient.</p>
+
+  <div class="callout green">
+    <div class="k">In één zin</div>
+    <p>De A300 schrijft elke set naar een 1-Wire-chip (een standaard DS1996). Wij bouwen een klein ESP32-kastje dat die chip <strong>emuleert</strong> op de machinepoort, de data uitleest en via onze Bridge naar Fyzzy stuurt. We bouwen daarmee na wat de (inmiddels verdwenen) Fileqtion-partij ooit deed.</p>
+  </div>
+
+  <section>
+    <h2>1 · Waarom de A300 anders is dan de A400</h2>
+    <p>De A400 heeft een <strong>live Hub</strong> die draadloos uitzendt; onze Bridge leest die continu uit. De A300 heeft dat niet. In plaats daarvan gebruikt de A300 een <strong>eChip</strong>: een standaard 1-Wire/iButton-geheugenchip (een <strong>Maxim/Analog DS1996</strong>, family-code <code>0x0C</code>, 8 KB) die de cliënt bij zich draagt. De machine schrijft elke set (na 3 reps) naar die chip via de <strong>RJ/1-Wire-poort</strong>. Keiser documenteert het dataformaat openlijk, dus het uitlezen is geen gok — alleen de koppeling moeten we zelf bouwen.</p>
+  </section>
+
+  <section>
+    <h2>2 · Architectuur</h2>
+    <div class="flow">
+      <div class="node">A300<small>RJ · 1-Wire-bus</small></div><span class="arrow">→</span>
+      <div class="node">ESP32<small>per machine · leest/emuleert</small></div><span class="arrow">→</span>
+      <div class="node">Bridge<small>parse + sync (bestaand)</small></div><span class="arrow">→</span>
+      <div class="node">Fyzzy<small>cliënt-dossier</small></div>
+    </div>
+    <p>De <strong>ESP32</strong> is "dom": hij emuleert de eChip op de machinepoort zodat de A300 live naar hém schrijft, en stuurt de <strong>ruwe geheugenpagina's</strong> door. De <strong>Bridge</strong> (die we al hebben — inclusief enrollment, OTA en monitoring) draait de parser en pusht naar Fyzzy via het bestaande kanaal. Zo draaien <strong>A300 én A400 onder één Bridge</strong>.</p>
+    <p>Transport ESP32 → Bridge: <strong>WiFi + MQTT</strong> (voorkeur; Bridge draait een lokale broker), of <strong>ESP-NOW</strong> bij zwak WiFi, of <strong>BLE</strong> als je batterijvoeding wil (zoals het Fileqtion-kastje). WiFi vraagt wel stroom bij de machine.</p>
+  </section>
+
+  <section>
+    <h2>3 · Wat je gaat kopen (kit)</h2>
+    <table>
+      <tr><th>Onderdeel</th><th></th><th>Waarvoor</th><th>Waar (indicatie)</th></tr>
+      <tr><td>2× <strong>ESP32-WROOM</strong> (CP2102)</td><td><span class="tag ess">essentieel</span></td><td>leest/emuleert 1-Wire + WiFi</td><td><a href="https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/esp32-wifi-and-bluetooth-board-cp2102">tinytronics.nl</a> · ~€8</td></tr>
+      <tr><td><strong>USB logic analyzer</strong> 8-kan 24 MHz</td><td><span class="tag ess">essentieel</span></td><td>bus meten + protocol opnemen (+ gratis PulseView)</td><td><a href="https://www.tinytronics.nl/en/tools-and-mounting/tools/measuring/oscilloscopes-and-logic-analyzers/logic-analyzer-8-channel-usb">tinytronics.nl</a> · ~€12</td></tr>
+      <tr><td><strong>Logic level converter</strong> 3,3↔5 V, 4-kan</td><td><span class="tag ess">essentieel*</span></td><td>ESP32 (3,3 V) beschermen als de bus 5 V is</td><td><a href="https://www.tinytronics.nl/en/communication-and-signals/level-converters/spi-i2c-uart-bi-directional-logic-level-converter-4-channel">tinytronics.nl</a> · ~€3</td></tr>
+      <tr><td><strong>RJ11/RJ12-breakout</strong> → schroefterminal</td><td><span class="tag ess">essentieel</span></td><td>machinepoort aftappen zonder knippen</td><td><a href="https://www.winford.com/products/brk6p6c4b.php">winford.com</a> / AliExpress · ~€10</td></tr>
+      <tr><td><strong>DS1996(L-F5+)</strong> iButton (referentiechip)</td><td><span class="tag ess">essentieel</span></td><td>= de eChip (generiek!); referentie + door machine te formatteren</td><td><a href="https://www.ibuttonshop.com/ds1996l-f5">ibuttonshop.com</a> (EU) · <a href="https://www.ibuttonlink.com/products/ds1996l">ibuttonlink.com</a> · ~€27</td></tr>
+      <tr><td><strong>Multimeter</strong> + 4,7 kΩ, dupont, breadboard</td><td><span class="tag ess">essentieel</span></td><td>pinnen/spanning meten + bedrading</td><td>elke elektronica-shop · ~€25</td></tr>
+      <tr><td><strong>DS9490R</strong> + <strong>DS1402D-DR8 "Blue Dot"</strong></td><td><span class="tag opt">optioneel</span></td><td>losse chip lezen met Keiser's eigen software (cross-check)</td><td><a href="https://www.ibuttonlink.com/products/ds9490r">ibuttonlink.com</a> · <a href="https://www.ibuttonshop.com/readers/ds1402d-dr8-blue-dot-reader">blue-dot</a></td></tr>
+      <tr><td><strong>DS9093</strong> key-fob houder</td><td><span class="tag opt">optioneel</span></td><td>chip fysiek in de machineslot steken</td><td>iButton-shops</td></tr>
+    </table>
+    <p style="font-size:9px;color:var(--muted);margin:0;">*Level converter alleen nodig als stap F0 uitwijst dat de bus 5 V is. De eChip hoeft <strong>geen Keiser-merkchip</strong> te zijn — een generieke DS1996 is dezelfde hardware.</p>
+  </section>
+
+  <div class="callout amber">
+    <div class="k">⚠ Veiligheid — vóór je een ESP32 aansluit</div>
+    <p>Meet eerst de <strong>busspanning</strong>. 1-Wire kan 5 V zijn; een ESP32-GPIO is 3,3 V. Bij 5 V → level-shifter ertussen, anders sneuvelt de ESP32. Tap altijd af via de RJ-breakout — knip nooit Keiser's eigen kabel.</p>
+  </div>
+
+  <section>
+    <h2>4 · Wat wij bouwen (software)</h2>
+    <table>
+      <tr><th>Component</th><th>Wat</th><th>Status</th></tr>
+      <tr><td><code>esp32-reader.ino</code></td><td>ESP32 als 1-Wire master: leest ROM + family-code + geheugendump van een chip</td><td><span class="tag done">scaffold klaar</span></td></tr>
+      <tr><td><code>esp32-emulator.ino</code></td><td>ESP32 als 1-Wire slave (OneWireHub): bootst de DS1996 na zodat de A300 naar ons schrijft</td><td><span class="tag done">scaffold klaar</span></td></tr>
+      <tr><td><code>echip-parser.js</code></td><td>Bridge-parser: ruwe pagina's → set-data (datamodel + eenheden bekend; byte-offsets volgen uit de capture)</td><td><span class="tag done">scaffold klaar</span></td></tr>
+      <tr><td>Bridge-ingest</td><td>MQTT-broker + handler die de parser aanroept en op ons model (ExerciseRecord/PerformanceTest) naar Fyzzy pusht</td><td><span class="tag todo">te bouwen</span></td></tr>
+      <tr><td>OneWireHub DS1996-profiel</td><td>DS1996-emulatie toevoegen aan OneWireHub als die ontbreekt</td><td><span class="tag todo">te bouwen</span></td></tr>
+    </table>
+    <p>Scaffolds staan in de repo onder <code>fyzzy-bridge/docs/a300-poc/</code>. Libraries: <a href="https://github.com/PaulStoffregen/OneWire">OneWire</a> (master), <a href="https://github.com/orgua/OneWireHub">OneWireHub</a> (slave), <a href="https://github.com/KeiserCorp/Keiser.Air.eChip.WebUSB">Keiser eChip WebUSB</a> (MIT — byte-layout-referentie).</p>
+  </section>
+
+  <section>
+    <h2>5 · Welke data we krijgen</h2>
+    <p>Per set (uit Keiser's eigen datamodel — WebUSB-library + de E-Card PC-software-manual): <strong>resistance, reps, peak power (W), work (J)</strong>, machine-model + serial, tijd/datum, en bij een power-test de low/high-blokken met <strong>power · velocity · force · position</strong> + een <code>Loc</code>-eenheidscode (0/1/3/5/7 = SI/Imperiaal, lineair/roterend). Dat mapt vrijwel 1-op-1 op het A400-pad, dus het verschijnt in hetzelfde dossier/analyse.</p>
+  </section>
+
+  <section>
+    <h2>6 · De weg naar het einddoel (fasen)</h2>
+    <ol class="phases">
+      <li><div class="pb"><h3>Recon <span class="tag todo">op locatie</span></h3><p>Logic analyzer op de RJ-poort: is het 1-Wire? pinout + busspanning. <em>Serieel i.p.v. 1-Wire → aanpak draait om.</em></p></div></li>
+      <li><div class="pb"><h3>Chip lezen <span class="tag todo">op locatie</span></h3><p><code>esp32-reader</code> → bevestig family <code>0x0C</code> (DS1996) + bewaar een geheugendump als parser-referentie.</p></div></li>
+      <li><div class="pb"><h3>Schrijven opnemen <span class="tag todo">op locatie</span></h3><p>Logic analyzer + echte/blanco chip + één set → capture wat de machine schrijft (het stuk dat niet in de library zit).</p></div></li>
+      <li><div class="pb"><h3>Emuleren <span class="tag todo">op locatie + firmware</span></h3><p><code>esp32-emulator</code> als DS1996 → ziet de A300 'm als geldige chip en schrijft 'ie? Dit is het échte R&D-risico.</p></div></li>
+      <li><div class="pb"><h3>Transport <span class="tag todo">wij bouwen</span></h3><p>ESP32 → Bridge via MQTT; Bridge draait <code>echip-parser.js</code> → mapt op ons model → pusht naar Fyzzy.</p></div></li>
+      <li><div class="pb"><h3>Integratie <span class="tag todo">wij bouwen</span></h3><p>A300-sets in het cliënt-dossier + live-oefenzaal, naast de A400. Cliënt-herkenning (zoals A400-presence).</p></div></li>
+      <li><div class="pb"><h3>Productiseren <span class="tag todo">later</span></h3><p>Behuizing, voeding, per-machine uitrol onder de bestaande Bridge (enrollment/OTA/monitoring).</p></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>7 · Risico's &amp; onzekerheden</h2>
+    <ul>
+      <li><strong>Family bevestigen</strong> — <code>0x0C</code>→DS1996 is een harde mapping, maar lees 'm met F1 vóór bulk-aankoop.</li>
+      <li><strong>Emulatie-acceptatie</strong> (grootste risico) — accepteert de A300 onze geëmuleerde chip + schrijft 'ie? De "formatteer blanco key"-functie (beide duimknoppen) maakt dit waarschijnlijk, maar moet blijken op de machine.</li>
+      <li><strong>RJ = 1-Wire?</strong> — vrijwel zeker, maar F0 bevestigt het (anders serieel-aanpak).</li>
+      <li><strong>Twee chips op de bus</strong> — als een cliënt óók een eigen chip insteekt; 1-Wire kan meerdere devices, maar gedrag testen.</li>
+      <li><strong>Keiser API Agreement</strong> — gebruik mét Keiser-equipment valt onder hun voorwaarden (library is MIT); even checken, past bij ons lopende Keiser-compliance-punt.</li>
+      <li><strong>Embedded-werk</strong> — F2-F4 vragen iemand met firmware/logic-analyzer-ervaring + een test-A300 op locatie.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8 · Referenties</h2>
+    <ul>
+      <li>Keiser dev-docs (eChip/WebUSB): <code>dev.keiser.com/air/echip</code></li>
+      <li>Keiser Chip System manual (Rev I) + PC Software manual (CSV-datamodel): <code>manuals.keiser.com/Software/E-Card/</code></li>
+      <li>Keiser eChip WebUSB-library (MIT, byte-layout): <code>github.com/KeiserCorp/Keiser.Air.eChip.WebUSB</code></li>
+      <li>OneWireHub (slave-emulatie): <code>github.com/orgua/OneWireHub</code></li>
+      <li>DS1996 iButton (= de eChip): <code>analog.com/DS1996</code> · DS9490R USB-1-Wire: <code>analog.com/en/products/ds9490.html</code></li>
+    </ul>
+  </section>
+
+  <footer><span>Keiser A300 → Fyzzy · Projectgids · v1.0 · intern</span><span>Fyzzy B.V. · info@fyzzy.nl · fyzzy.nl</span></footer>
+</div>
+</body>
+</html>

@@ -1,5 +1,8 @@
 # A300 eChip PoC — test-kit & recon
 
+> **Volledige projectgids:** `a300-project-guide.html` → `voorstellen/mijnfysio-docs/Fyzzy-A300-Projectgids.pdf`
+> (waarom, architectuur, wat kopen met links, wat bouwen, de fasen, risico's). Deze README is de beknopte repo-referentie.
+
 Doel: bewijzen dat we de **Keiser A300** via de RJ/1-Wire-poort kunnen uitlezen
 (en uiteindelijk de eChip kunnen **emuleren**), zodat de data net als de A400 in
 Fyzzy komt. Dit mapje bevat alles om op de testlocatie te beginnen.
