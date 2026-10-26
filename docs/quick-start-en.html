@@ -7,55 +7,27 @@
 <meta name="description" content="On-site quick-start guide for installing a Fyzzy Bridge in a practice. Editable, version-controlled source — print to A4 PDF.">
 <style>
   :root {
-    --purple: #6B2D8E;
-    --purple-ink: #4A1E63;
-    --ink: #1A1523;
-    --muted: #6B6577;
-    --line: #E6E1EC;
-    --amber-bg: #FBF3E2;
-    --amber-border: #E0B872;
-    --amber-ink: #8A5A10;
-    --tint: #F4EEF8;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --purple: #6B2D8E; --purple-ink: #4A1E63; --ink: #1A1523; --muted: #6B6577;
+    --line: #E6E1EC; --amber-bg: #FBF3E2; --amber-border: #E0B872; --amber-ink: #8A5A10;
+    --tint: #F4EEF8; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: var(--ink);
-    background: #fff;
-    font-size: 11pt;
-    line-height: 1.5;
-  }
-  .page {
-    width: 210mm;
-    min-height: 297mm;
-    padding: 18mm 16mm;
-    margin: 0 auto;
-    position: relative;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; font-size: 11pt; line-height: 1.5; }
+  .page { width: 210mm; min-height: 297mm; padding: 18mm 16mm; margin: 0 auto; position: relative; }
   .page + .page { border-top: 1px dashed var(--line); }
   header.brand { display: flex; justify-content: space-between; align-items: flex-start; }
-  .logo { display: flex; align-items: center; gap: 10px; }
-  .logo .mark {
-    width: 34px; height: 34px; border-radius: 9px;
-    background: linear-gradient(135deg, var(--purple), #9B4FC7);
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 800; font-size: 18px;
-  }
-  .logo .name { font-weight: 800; font-size: 17px; letter-spacing: -0.2px; }
-  .logo .slogan { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+  .logo { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .logo-img { height: 40px; width: auto; }
+  .logo-img.sm { height: 26px; }
+  .slogan { font-size: 9.5px; color: var(--muted); }
   .doc-ref { text-align: right; font-size: 9px; color: var(--muted); letter-spacing: 0.4px; text-transform: uppercase; }
   .doc-ref strong { color: var(--purple); display: block; letter-spacing: 1px; }
   h1 { font-size: 28px; margin: 22px 0 2px; letter-spacing: -0.5px; }
   .lede { color: var(--purple); font-weight: 600; font-size: 13px; margin: 0 0 14px; }
   p { margin: 0 0 10px; }
   .intro { color: #2C2636; }
-  .callout {
-    border-left: 3px solid var(--purple);
-    background: var(--tint);
-    padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 14px 0;
-  }
+  .callout { border-left: 3px solid var(--purple); background: var(--tint); padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
   .callout.amber { border-left-color: var(--amber-border); background: var(--amber-bg); }
   .callout .k { font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--purple-ink); }
   .callout.amber .k { color: var(--amber-ink); }
@@ -69,25 +41,23 @@
   ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
   ol.steps > li { counter-increment: step; display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
   ol.steps > li:last-child { border-bottom: 0; }
-  ol.steps > li::before {
-    content: counter(step); flex: 0 0 auto;
-    width: 24px; height: 24px; border-radius: 50%;
-    background: var(--purple); color: #fff; font-weight: 800; font-size: 12px;
-    display: flex; align-items: center; justify-content: center; margin-top: 1px;
-  }
+  ol.steps > li::before { content: counter(step); flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--purple); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
   .step-body h3 { margin: 2px 0 3px; font-size: 12.5px; }
   .step-body p { margin: 0; font-size: 10.5px; color: #342E40; }
-  code, .kbd { font-family: var(--mono); font-size: 10px; background: var(--tint); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--purple-ink); }
+  code { font-family: var(--mono); font-size: 10px; background: var(--tint); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--purple-ink); }
   .trouble { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
   .trouble h4 { margin: 0 0 3px; font-size: 11px; }
   .trouble p { margin: 0; font-size: 10px; color: #342E40; }
+  .qr-row { display: flex; gap: 28px; align-items: center; }
+  .qr-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .qr { width: 96px; height: 96px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .qr-label { font-size: 10px; font-weight: 700; }
+  .qr-sub { font-size: 8.5px; color: var(--muted); }
+  .qr-copy { font-size: 10.5px; color: #342E40; }
   footer.pg { position: absolute; left: 16mm; right: 16mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
   @media screen { body { background: #ECE8F0; padding: 20px 0; } .page { background: #fff; box-shadow: 0 2px 16px rgba(0,0,0,.12); margin-bottom: 20px; } }
-  @media print {
-    @page { size: A4; margin: 0; }
-    .page { box-shadow: none; margin: 0; }
-    .page + .page { border-top: 0; page-break-before: always; }
-  }
+  @media print { @page { size: A4; margin: 0; } .page { box-shadow: none; margin: 0; } .page + .page { border-top: 0; page-break-before: always; } }
 </style>
 </head>
 <body>
@@ -96,11 +66,8 @@
 <section class="page">
   <header class="brand">
     <div class="logo">
-      <div class="mark">F</div>
-      <div>
-        <div class="name">Fyzzy</div>
-        <div class="slogan">Health &amp; Performance Platform</div>
-      </div>
+      <img src="logo-fyzzy.svg" alt="Fyzzy" class="logo-img">
+      <div class="slogan">Health &amp; Performance Platform</div>
     </div>
     <div class="doc-ref"><strong>Quick-Start Guide</strong>Fyzzy Bridge<br>Ref. FYZZY-BRIDGE-01</div>
   </header>
@@ -153,7 +120,7 @@
 <!-- ───────────────────────── PAGE 2 ───────────────────────── -->
 <section class="page">
   <header class="brand">
-    <div class="logo"><div class="mark">F</div><div><div class="name">Fyzzy Bridge</div><div class="slogan">Quick-start guide</div></div></div>
+    <div class="logo"><img src="logo-fyzzy.svg" alt="Fyzzy" class="logo-img sm"></div>
     <div class="doc-ref">Page 2 of 2</div>
   </header>
 
@@ -179,34 +146,36 @@
 
   <div class="section-k">Troubleshooting</div>
   <div class="trouble">
-    <div>
-      <h4>I don't see the Fyzzy-Bridge-Setup network</h4>
-      <p>Wait one full minute after powering on, then toggle your WiFi off and on. If it still doesn't appear, unplug the Bridge, wait 10 seconds, and plug it back in.</p>
-    </div>
-    <div>
-      <h4>The setup page doesn't open automatically</h4>
-      <p>Open a browser and go to <code>http://10.42.0.1</code>. If your browser forces HTTPS, type <code>http://</code> in front of the address.</p>
-    </div>
-    <div>
-      <h4>The Bridge shows "Offline" in Fyzzy</h4>
-      <p>The Bridge can't reach the internet. Check your practice WiFi is up. If the WiFi password changed since setup, restart the Bridge (unplug power) and repeat the WiFi setup from step 3.</p>
-    </div>
-    <div>
-      <h4>"Hub unreachable": no Keiser data</h4>
-      <p>The Bridge is online but can't see your Keiser hub. Check the Ethernet cable is plugged in at both ends and that the Keiser hub itself is running (Keiser machines online).</p>
-    </div>
+    <div><h4>I don't see the Fyzzy-Bridge-Setup network</h4><p>Wait one full minute after powering on, then toggle your WiFi off and on. If it still doesn't appear, unplug the Bridge, wait 10 seconds, and plug it back in.</p></div>
+    <div><h4>The setup page doesn't open automatically</h4><p>Open a browser and go to <code>http://10.42.0.1</code>. If your browser forces HTTPS, type <code>http://</code> in front of the address.</p></div>
+    <div><h4>The Bridge shows "Offline" in Fyzzy</h4><p>The Bridge can't reach the internet. Check your practice WiFi is up. If the WiFi password changed since setup, restart the Bridge (unplug power) and repeat the WiFi setup from step 3.</p></div>
+    <div><h4>"Hub unreachable": no Keiser data</h4><p>The Bridge is online but can't see your Keiser hub. Check the Ethernet cable is plugged in at both ends and that the Keiser hub itself is running (Keiser machines online).</p></div>
+  </div>
+
+  <div class="section-k">Get the Fyzzy app</div>
+  <div class="qr-row">
+    <div class="qr-item"><div id="qr-ios" class="qr"></div><div class="qr-label">App Store</div><div class="qr-sub">iPhone / iPad</div></div>
+    <div class="qr-item"><div id="qr-android" class="qr"></div><div class="qr-label">Google Play</div><div class="qr-sub">Android</div></div>
+    <div class="qr-copy">Scan the code for your device to install the <strong>Fyzzy app</strong>. Sign in with your practice account and follow step 1 above to set up the Bridge.</div>
   </div>
 
   <div class="section-k">Need help?</div>
   <p style="font-size:10.5px;">Email us at <strong>info@fyzzy.nl</strong> — include your practice name so we know which Bridge to check. We can look at your Bridge remotely and usually resolve issues within one business day.</p>
 
-  <div class="callout">
-    <div class="k">Two parcels, one setup</div>
-    <p>Your Fyzzy Bridge and its power supply ship separately. You need both to complete the setup. Once you have both, allow about 10 minutes and follow the eight steps in this guide.</p>
-  </div>
-
   <footer class="pg"><span>Fyzzy Bridge · Quick-start guide · v1.1 · Page 2 of 2</span><span>Fyzzy B.V. · info@fyzzy.nl · fyzzy.nl</span></footer>
 </section>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+  function makeQR(id, url) {
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(url); qr.make();
+      document.getElementById(id).innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch (e) { document.getElementById(id).textContent = 'QR'; }
+  }
+  makeQR('qr-ios', 'https://apps.apple.com/app/id6800274365');
+  makeQR('qr-android', 'https://play.google.com/store/apps/details?id=nl.fyzzy.app');
+</script>
 </body>
 </html>

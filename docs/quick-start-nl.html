@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fyzzy Bridge — Snelstart</title>
+<meta name="description" content="Snelstartgids voor het installeren van een Fyzzy Bridge in de praktijk. Bewerkbare, versie-gecontroleerde bron — print naar A4 PDF.">
+<style>
+  :root {
+    --purple: #6B2D8E; --purple-ink: #4A1E63; --ink: #1A1523; --muted: #6B6577;
+    --line: #E6E1EC; --amber-bg: #FBF3E2; --amber-border: #E0B872; --amber-ink: #8A5A10;
+    --tint: #F4EEF8; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; font-size: 11pt; line-height: 1.5; }
+  .page { width: 210mm; min-height: 297mm; padding: 18mm 16mm; margin: 0 auto; position: relative; }
+  .page + .page { border-top: 1px dashed var(--line); }
+  header.brand { display: flex; justify-content: space-between; align-items: flex-start; }
+  .logo { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .logo-img { height: 40px; width: auto; }
+  .logo-img.sm { height: 26px; }
+  .slogan { font-size: 9.5px; color: var(--muted); }
+  .doc-ref { text-align: right; font-size: 9px; color: var(--muted); letter-spacing: 0.4px; text-transform: uppercase; }
+  .doc-ref strong { color: var(--purple); display: block; letter-spacing: 1px; }
+  h1 { font-size: 28px; margin: 22px 0 2px; letter-spacing: -0.5px; }
+  .lede { color: var(--purple); font-weight: 600; font-size: 13px; margin: 0 0 14px; }
+  p { margin: 0 0 10px; }
+  .intro { color: #2C2636; }
+  .callout { border-left: 3px solid var(--purple); background: var(--tint); padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .callout.amber { border-left-color: var(--amber-border); background: var(--amber-bg); }
+  .callout .k { font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--purple-ink); }
+  .callout.amber .k { color: var(--amber-ink); }
+  .callout p { margin: 4px 0 0; font-size: 10.5px; }
+  .section-k { font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin: 20px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 5px; }
+  .box-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .box-item { border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px; }
+  .box-item .qty { color: var(--purple); font-weight: 800; font-size: 11px; }
+  .box-item .what { font-weight: 700; font-size: 11.5px; margin-top: 2px; }
+  .box-item .sub { color: var(--muted); font-size: 9.5px; margin-top: 2px; }
+  ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+  ol.steps > li { counter-increment: step; display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  ol.steps > li:last-child { border-bottom: 0; }
+  ol.steps > li::before { content: counter(step); flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--purple); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .step-body h3 { margin: 2px 0 3px; font-size: 12.5px; }
+  .step-body p { margin: 0; font-size: 10.5px; color: #342E40; }
+  code { font-family: var(--mono); font-size: 10px; background: var(--tint); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--purple-ink); }
+  .trouble { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  .trouble h4 { margin: 0 0 3px; font-size: 11px; }
+  .trouble p { margin: 0; font-size: 10px; color: #342E40; }
+  .qr-row { display: flex; gap: 28px; align-items: center; }
+  .qr-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .qr { width: 96px; height: 96px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .qr-label { font-size: 10px; font-weight: 700; }
+  .qr-sub { font-size: 8.5px; color: var(--muted); }
+  .qr-copy { font-size: 10.5px; color: #342E40; }
+  footer.pg { position: absolute; left: 16mm; right: 16mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+  @media screen { body { background: #ECE8F0; padding: 20px 0; } .page { background: #fff; box-shadow: 0 2px 16px rgba(0,0,0,.12); margin-bottom: 20px; } }
+  @media print { @page { size: A4; margin: 0; } .page { box-shadow: none; margin: 0; } .page + .page { border-top: 0; page-break-before: always; } }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────── PAGINA 1 ───────────────────────── -->
+<section class="page">
+  <header class="brand">
+    <div class="logo">
+      <img src="logo-fyzzy.svg" alt="Fyzzy" class="logo-img">
+      <div class="slogan">Health &amp; Performance Platform</div>
+    </div>
+    <div class="doc-ref"><strong>Snelstartgids</strong>Fyzzy Bridge<br>Ref. FYZZY-BRIDGE-01</div>
+  </header>
+
+  <h1>Fyzzy Bridge</h1>
+  <p class="lede">Van doos naar live data in ongeveer 10 minuten.</p>
+  <p class="intro">De Fyzzy Bridge verbindt je lokale Keiser A400-hub met je Fyzzy-platform. Zodra 'ie draait, stroomt elke set die op een Keiser-machine wordt getraind rechtstreeks het dossier van de cliënt in Fyzzy in. Geen handmatige synchronisatie, geen extra werk.</p>
+
+  <div class="callout">
+    <div class="k">Al aan je praktijk gekoppeld</div>
+    <p>Je Bridge is vóór verzending al aan je Fyzzy-praktijk gekoppeld. Op locatie hoef je alleen eenmalig je Keiser-Hub-login in de Fyzzy-app in te voeren en daarna de Bridge je WiFi te geven.</p>
+  </div>
+
+  <div class="section-k">Wat zit er in de doos</div>
+  <div class="box-grid">
+    <div class="box-item"><div class="qty">1×</div><div class="what">Fyzzy Bridge</div><div class="sub">Klaar voor gebruik</div></div>
+    <div class="box-item"><div class="qty">1×</div><div class="what">microSD-kaart</div><div class="sub">32 GB, voorgeïnstalleerd</div></div>
+    <div class="box-item"><div class="qty">1×</div><div class="what">Netwerkkabel</div><div class="sub">1 m, voor de Keiser-hub</div></div>
+    <div class="box-item"><div class="qty">1×</div><div class="what">Deze gids</div><div class="sub">Je bent hier.</div></div>
+  </div>
+
+  <div class="callout amber">
+    <div class="k">Voeding komt apart</div>
+    <p>De USB-C-voeding wordt in een tweede pakket verstuurd, met de stekker voor jouw land. Je hebt beide pakketten nodig om de Bridge te laten werken. Heb je de voeding nog niet ontvangen? Wacht daar dan op voordat je verdergaat.</p>
+  </div>
+
+  <div class="section-k">Installatie in het kort</div>
+  <ol class="steps">
+    <li><div class="step-body">
+      <h3>In de Fyzzy-app: zet de Keiser-Hub-login</h3>
+      <p>Open de Fyzzy-app en ga naar <strong>Profiel → Praktijkinstellingen → Keiser → Fyzzy Bridge</strong>. Vul onder <strong>Keiser-Hub-login</strong> het e-mailadres en wachtwoord in waarmee je op je Keiser-hub inlogt, en tik <strong>Opslaan</strong>. Fyzzy bewaart dit versleuteld en stuurt het automatisch naar je Bridge. Dit doe je één keer per praktijk — staat het er al, ga dan naar stap 2.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>Zet de Bridge aan met alléén de stroomkabel</h3>
+      <p>Steek de USB-C-voeding in de Bridge en in het stopcontact. <em>Sluit de netwerkkabel nog niet aan.</em> De Bridge start automatisch op; er is geen aan/uit-knop. Geef 'm ongeveer een minuut. Een vast rood lampje en een knipperend groen lampje bevestigen dat 'ie draait.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>Verbind je telefoon of laptop met het setup-WiFi van de Bridge</h3>
+      <p>Open de WiFi-instellingen van je toestel. Je ziet een netwerk <code>Fyzzy-Bridge-Setup</code>. Verbind ermee met het wachtwoord <code>fyzzysetup</code>. Zie je 'm nog niet? Wacht nog 30 seconden — de Bridge is dan nog aan het opstarten.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>De Fyzzy-setup-pagina opent vanzelf</h3>
+      <p>Zodra je verbindt, opent er automatisch een setup-pagina. Opent 'ie niet vanzelf, ga dan in een browser naar <code>http://10.42.0.1</code>.</p>
+    </div></li>
+  </ol>
+
+  <footer class="pg"><span>Fyzzy Bridge · Snelstartgids · Pagina 1 van 2</span><span>Fyzzy B.V. · info@fyzzy.nl · fyzzy.nl</span></footer>
+</section>
+
+<!-- ───────────────────────── PAGINA 2 ───────────────────────── -->
+<section class="page">
+  <header class="brand">
+    <div class="logo"><img src="logo-fyzzy.svg" alt="Fyzzy" class="logo-img sm"></div>
+    <div class="doc-ref">Pagina 2 van 2</div>
+  </header>
+
+  <div class="section-k">Installatie afronden</div>
+  <ol class="steps" start="5">
+    <li><div class="step-body">
+      <h3>Kies het WiFi-netwerk van de praktijk</h3>
+      <p>Op de setup-pagina zie je een lijst met WiFi-netwerken in de buurt. Kies het netwerk dat de Bridge moet gebruiken voor internet — hetzelfde WiFi dat je praktijk normaal gebruikt. Vul het wachtwoord in en tik <strong>Verbinden</strong>.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>De Bridge herstart en komt online</h3>
+      <p>De Bridge bewaart je WiFi, herstart één keer en komt binnen ongeveer een minuut online in Fyzzy. Het setup-WiFi (<code>Fyzzy-Bridge-Setup</code>) verdwijnt dan — je telefoon valt eraf, dat hoort zo. Verbind weer met je normale WiFi.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>Sluit nu de Keiser-netwerkkabel aan</h3>
+      <p>Steek de meegeleverde netwerkkabel in de Bridge (de poort naast de USB-C-aansluiting) en in een vrije poort van je Keiser-hub of de netwerkswitch. De Bridge begint meteen Keiser-data te lezen.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>Controleer in Fyzzy</h3>
+      <p>In de app: <strong>Profiel → Praktijkinstellingen → Keiser → Fyzzy Bridge</strong>. Op het web: <strong>Instellingen → Keiser koppelen &amp; machines</strong>. Je Bridge hoort op <strong>online</strong> te staan, met <strong>Hub verbonden</strong>. Laat een cliënt één set op een Keiser-machine trainen en ververs het scherm — de sessie verschijnt binnen een minuut.</p>
+    </div></li>
+  </ol>
+
+  <div class="section-k">Problemen oplossen</div>
+  <div class="trouble">
+    <div><h4>Ik zie het Fyzzy-Bridge-Setup-netwerk niet</h4><p>Wacht een volle minuut na het aanzetten en zet je WiFi even uit en weer aan. Verschijnt 'ie nog niet, haal dan de stekker eruit, wacht 10 seconden en steek 'm er weer in.</p></div>
+    <div><h4>De setup-pagina opent niet vanzelf</h4><p>Open een browser en ga naar <code>http://10.42.0.1</code>. Dwingt je browser HTTPS af, typ dan <code>http://</code> vóór het adres.</p></div>
+    <div><h4>De Bridge staat op "Offline" in Fyzzy</h4><p>De Bridge heeft geen internet. Controleer of het praktijk-WiFi werkt. Is het WiFi-wachtwoord gewijzigd sinds de setup, herstart dan de Bridge (stekker eruit) en herhaal de WiFi-setup vanaf stap 3.</p></div>
+    <div><h4>"Hub onbereikbaar": geen Keiser-data</h4><p>De Bridge is online maar ziet de Keiser-hub niet. Controleer of de netwerkkabel aan beide kanten vastzit en of de Keiser-hub zelf aan staat (Keiser-machines online).</p></div>
+  </div>
+
+  <div class="section-k">Download de Fyzzy-app</div>
+  <div class="qr-row">
+    <div class="qr-item"><div id="qr-ios" class="qr"></div><div class="qr-label">App Store</div><div class="qr-sub">iPhone / iPad</div></div>
+    <div class="qr-item"><div id="qr-android" class="qr"></div><div class="qr-label">Google Play</div><div class="qr-sub">Android</div></div>
+    <div class="qr-copy">Scan de code voor jouw toestel om de <strong>Fyzzy-app</strong> te installeren. Log in met je praktijkaccount en volg stap 1 hierboven om de Bridge in te stellen.</div>
+  </div>
+
+  <div class="section-k">Hulp nodig?</div>
+  <p style="font-size:10.5px;">Mail ons op <strong>info@fyzzy.nl</strong> — vermeld je praktijknaam zodat we weten welke Bridge we moeten bekijken. We kunnen op afstand meekijken en lossen het meestal binnen één werkdag op.</p>
+
+  <footer class="pg"><span>Fyzzy Bridge · Snelstartgids · v1.1 · Pagina 2 van 2</span><span>Fyzzy B.V. · info@fyzzy.nl · fyzzy.nl</span></footer>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+  function makeQR(id, url) {
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(url); qr.make();
+      document.getElementById(id).innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch (e) { document.getElementById(id).textContent = 'QR'; }
+  }
+  makeQR('qr-ios', 'https://apps.apple.com/app/id6800274365');
+  makeQR('qr-android', 'https://play.google.com/store/apps/details?id=nl.fyzzy.app');
+</script>
+</body>
+</html>
