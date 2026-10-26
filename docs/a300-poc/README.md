@@ -55,6 +55,13 @@ Tip: GND = pin met 0 V t.o.v. machinechassis; dataline = idle-hoog (~3,3/5 V) me
 - **Geheugen-layout** van een `MachineSet` (byte-offsets) → in `echip-parser.js` gemarkeerd met `TODO`, te vullen uit de capture + de MIT-broncode.
 - Of de A300 **überhaupt schrijft** zonder geldige chip (daarom stap 3-4 met een echte chip als referentie).
 
+## Keiser-manuals (datamodel + chip-feiten)
+Bevestigen de A300-chip en geven het volledige datamodel:
+- **Chip System & Display Module Manual (Rev I)** — chip = batterij-gevoede 1-Wire-geheugenchip (24 machines / 240 sets); opslag na 3 reps; chip-types rood=user, zwart/blauw/groen=timeset+tijdzone (= library-codes 12/36/45; RTC/TZ alleen voor de klok); blanco key = machine formatteert 'm (beide duimknoppen). https://manuals.keiser.com/Software/E-Card/Chip%20System%20Manual-Revision%20I.pdf
+- **Chip System PC Software Manual** — de reader-dongle is een 1-Wire-adapter (USB óf serieel); documenteert de **volledige CSV-kolomuitvoer** (resistance, reps/"Pr", model, seat×4, sw-versie hex, serial 4×4, low/high power-test power·velocity·force·position, Loc-eenheidscode, PeakPwr W, Work J, distance). https://manuals.keiser.com/Software/E-Card/Chip%20System%20PC%20Software%20Manual.pdf
+
+Die velddefinities + de `Loc`-eenheidscodes (0/1/3/5/7) staan nu in `echip-parser.js`; alleen de byte-offsets volgen uit de capture + de WebUSB-broncode.
+
 ## Referenties
 - Keiser dev-docs: https://dev.keiser.com/air/echip/
 - Keiser MIT-library (bron voor de byte-layout): https://github.com/KeiserCorp/Keiser.Air.eChip.WebUSB

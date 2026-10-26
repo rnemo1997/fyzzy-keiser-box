@@ -140,8 +140,15 @@
   </section>
 
   <section>
+    <h2>Keiser-manuals — datamodel bevestigd</h2>
+    <p>Twee Keiser E-Card-manuals bevestigen de A300-chip en geven het volledige datamodel: de chip is een <strong>batterij-gevoede 1-Wire-geheugenchip</strong> (24 machines / 240 sets, opslag na 3 reps); een blanco key laat de machine 'm formatteren (beide duimknoppen); de RTC/TZ-chips (codes 36/45) zetten alleen de klok. De PC-software-manual documenteert de <strong>complete CSV-uitvoer</strong> (resistance, reps/"Pr", model, seat×4, serial, low/high power-test power·velocity·force·position, <code>Loc</code>-eenheidscode, PeakPwr, Work). Die veld-semantiek + de eenheidscodes staan nu in <code>echip-parser.js</code>; alleen de byte-offsets volgen uit de capture.</p>
+  </section>
+
+  <section>
     <h2>Referenties</h2>
     <ul>
+      <li>Keiser Chip System manual (Rev I): <code>manuals.keiser.com/Software/E-Card/</code></li>
+      <li>Keiser Chip System PC Software manual (CSV-datamodel): <code>manuals.keiser.com/Software/E-Card/</code></li>
       <li>Keiser dev-docs: <code>dev.keiser.com/air/echip</code></li>
       <li>Keiser MIT-library (byte-layout): <code>github.com/KeiserCorp/Keiser.Air.eChip.WebUSB</code></li>
       <li>OneWireHub (slave-emulatie): <code>github.com/orgua/OneWireHub</code></li>

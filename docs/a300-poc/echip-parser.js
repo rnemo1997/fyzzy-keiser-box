@@ -21,6 +21,28 @@ const TestType = { power6r: 'power6r', a4206r: 'a4206r', a42010r: 'a42010r' };
 /** @enum {number} */
 const ChipType = { unknown: 0, dataChip: 12, rtcChip: 36, tzChip: 45 };
 
+// "Loc" units-of-measure code per set (Keiser Chip System PC Software Manual).
+// Power values are always correct/identical regardless of Loc; force/velocity/
+// position are expressed in these units. 0 = not translated to the handle.
+const LocUnits = {
+  0: { note: 'SI at the air-cylinder clevis (no handle translation)' },
+  1: { system: 'SI-linear',   rom: 'm',      velocity: 'm/s',      force: 'N' },
+  3: { system: 'SI-rotary',   rom: 'rad',    velocity: 'rad/s',    force: 'N·m' },
+  5: { system: 'Imp-linear',  rom: 'inch',   velocity: 'inch/s',   force: 'lb' },
+  7: { system: 'Imp-rotary',  rom: 'deg',    velocity: 'deg/s',    force: 'ft·lb' },
+};
+
+// Field semantics below come from the Keiser Chip System PC Software Manual
+// (the documented CSV export) + the eChip WebUSB library. That fixes the OUTPUT
+// shape; only the on-chip BYTE layout is still unknown (fill from capture + src).
+// Notes worth carrying into the parser once we have bytes:
+//  - a power test stores reps as "Pr"/"PwrTst" (not a number) and splits into a
+//    LOW block (LPower/LVel/LForce/LPos) and a HIGH block (UPower/UVel/UForce/UPos);
+//  - resistance > 65000 on a power test = measurement error (Er1..Er4);
+//  - data is only written after 3 reps; "visit" = sets within a 4-hour window;
+//  - machine serial = four groups of four chars (A420-built-pre-2005 = invalid);
+//  - the RTC (36) / TZ (45) chips only set the machine clock — no workout data.
+
 /**
  * @typedef {Object} MachineSet
  * @property {string} version
@@ -96,7 +118,7 @@ function toFyzzyRecord(modelNumber, set) {
   };
 }
 
-export { Precision, ForceUnit, TestType, ChipType, parseDataChip, parseMachineBlock, toFyzzyRecord };
+export { Precision, ForceUnit, TestType, ChipType, LocUnits, parseDataChip, parseMachineBlock, toFyzzyRecord };
 
 // Quick manual check:  node echip-parser.js <hexstring>
 import { fileURLToPath } from 'node:url';
