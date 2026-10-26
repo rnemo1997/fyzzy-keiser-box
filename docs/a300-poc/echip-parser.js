@@ -1,5 +1,4 @@
-'use strict';
-// A300 eChip parser — SCAFFOLD (runs on the Bridge, Node).
+// A300 eChip parser — SCAFFOLD (runs on the Bridge, Node — ESM to match the repo).
 //
 // Turns the raw 1-Wire memory pages (shipped by the ESP32) into structured sets
 // we can map onto Fyzzy's model (ExerciseRecord / PerformanceTest), the same
@@ -97,10 +96,11 @@ function toFyzzyRecord(modelNumber, set) {
   };
 }
 
-module.exports = { Precision, ForceUnit, TestType, ChipType, parseDataChip, parseMachineBlock, toFyzzyRecord };
+export { Precision, ForceUnit, TestType, ChipType, parseDataChip, parseMachineBlock, toFyzzyRecord };
 
 // Quick manual check:  node echip-parser.js <hexstring>
-if (require.main === module) {
+import { fileURLToPath } from 'node:url';
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const hex = process.argv[2];
   if (!hex) { console.log('usage: node echip-parser.js <hexdump>'); process.exit(0); }
   console.log(JSON.stringify(parseDataChip(Buffer.from(hex.replace(/[^0-9a-f]/gi, ''), 'hex')), null, 2));
