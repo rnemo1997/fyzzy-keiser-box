@@ -1,0 +1,62 @@
+# A300 eChip PoC — test-kit & recon
+
+Doel: bewijzen dat we de **Keiser A300** via de RJ/1-Wire-poort kunnen uitlezen
+(en uiteindelijk de eChip kunnen **emuleren**), zodat de data net als de A400 in
+Fyzzy komt. Dit mapje bevat alles om op de testlocatie te beginnen.
+
+> Architectuur-eindbeeld: **ESP32 (dom, per machine) → Bridge (parse + sync) → Fyzzy**.
+> ESP32 leest/emuleert 1-Wire en stuurt **ruwe geheugenpagina's** door; de Bridge
+> draait de parser (`echip-parser.js`) en pusht naar Fyzzy via het bestaande kanaal.
+> Voor de eerste test heb je de Bridge nog NIET nodig — alleen ESP32 + laptop.
+
+## Inhoud
+| Bestand | Wat |
+| --- | --- |
+| `esp32-reader/esp32-reader.ino` | ESP32 als 1-Wire **master**: vindt chips, print ROM + family-code + geheugen (stap 2/3). |
+| `esp32-emulator/esp32-emulator.ino` | ESP32 als 1-Wire **slave** (OneWireHub): bootst de eChip na, dumpt wat de A300 schrijft (stap 4). |
+| `echip-parser.js` | Node-parser-scaffold: ruwe pagina's → `MachineSet` (draait straks op de Bridge). |
+
+## Boodschappenlijst (kit)
+- 2× **ESP32 dev board** (ESP32-WROOM DevKitC o.i.d.), + 2 USB-kabels.
+- **USB logic analyzer** (8-kan, 24 MHz "Saleae-kloon") + **PulseView/sigrok** (heeft 1-Wire-decoder).
+- **Multimeter**.
+- **RJ-breakout** (RJ11/RJ12 → schroefterminal) + passende patchkabel. Neem 6P (RJ11) én 6P6C (RJ12) mee.
+- **4,7 kΩ** weerstand (pull-up), dupont-draad, breadboard.
+- *(optioneel)* **DS9490R** USB-1-Wire-adapter — om met Keiser's eigen MIT-library een echte chip te valideren.
+- 🔑 **Eén echte Keiser eChip** — via Alwin/Keiser. Zonder chip: wél pinout/idle meten, níét het schrijf-protocol opnemen.
+
+## ⚠️ Veiligheid eerst — vóór je een ESP32 aansluit
+1. **Meet de busspanning** op de datalijn (t.o.v. GND). 1-Wire kan **5 V** zijn.
+2. ESP32-GPIO is **3,3 V**. Bij 5 V-bus → **level-shifter** ertussen (of een 3,3V-tolerante buffer). Direct aansluiten op 5 V = kapotte ESP32.
+3. Tap af via de **RJ-breakout**, knip nooit Keiser's eigen kabel.
+
+## Pinout vinden (vul in op locatie)
+De A300-RJ is vermoedelijk de 1-Wire-bus (data + GND), mogelijk met Vcc. Meet en noteer:
+
+| RJ-pin | Signaal (meten) | Spanning | Notitie |
+| --- | --- | --- | --- |
+| 1 | ? | | |
+| 2 | ? | | |
+| 3 | ? | | |
+| 4 | ? | | |
+| 5 | ? | | |
+| 6 | ? | | |
+
+Tip: GND = pin met 0 V t.o.v. machinechassis; dataline = idle-hoog (~3,3/5 V) met korte omlaag-pulsen bij activiteit; Vcc = constante spanning.
+
+## Teststappen (volgorde)
+1. **Recon (passief).** Logic analyzer (1-Wire-decoder) op data+GND. Zie je reset/presence-pulsen → het is 1-Wire. Noteer de pinout + spanning. *(Serieel i.p.v. 1-Wire? Dan draait het plan om — meld het, dan pas ik de aanpak aan.)*
+2. **Echte chip lezen.** Flash `esp32-reader.ino`. Chip op de bus → seriële monitor toont **ROM + family-code** (1e byte; verwacht `0x0C`) en een geheugendump. Bewaar die dump. *(Of: DS9490 + `@keiser/echip-webusb` in Chrome, als cross-check.)*
+3. **Machine zien schrijven.** Logic analyzer op de bus, echte chip erin, **doe één set** op de A300 → capture de schrijf-transactie. Exporteer de capture (`.sr`/CSV) — die sturen we samen door de decoder.
+4. **Emuleren.** Flash `esp32-emulator.ino` (zet de juiste device-familie uit stap 2). ESP32 op de bus, **géén** fysieke chip. Doe een set → ziet de A300 'm als geldige chip en schrijft 'ie? De seriële monitor dumpt het geschreven geheugen. Lukt dit → de PoC staat.
+
+## Wat we nog niet weten (in te vullen met stap 2-3)
+- Exacte **DS-familie** van de dataChip (en de RTC/TZ-chips, codes 36/45) → bepaalt of OneWireHub 'm al kan.
+- **Geheugen-layout** van een `MachineSet` (byte-offsets) → in `echip-parser.js` gemarkeerd met `TODO`, te vullen uit de capture + de MIT-broncode.
+- Of de A300 **überhaupt schrijft** zonder geldige chip (daarom stap 3-4 met een echte chip als referentie).
+
+## Referenties
+- Keiser dev-docs: https://dev.keiser.com/air/echip/
+- Keiser MIT-library (bron voor de byte-layout): https://github.com/KeiserCorp/Keiser.Air.eChip.WebUSB
+- OneWireHub (slave-emulatie): https://github.com/orgua/OneWireHub
+- Arduino OneWire (master): https://github.com/PaulStoffregen/OneWire
