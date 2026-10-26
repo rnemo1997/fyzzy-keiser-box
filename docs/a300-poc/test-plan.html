@@ -38,6 +38,8 @@
   th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;}
   th{background:var(--tint);font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--purple-ink);}
   code{font-family:var(--mono);font-size:9.5px;background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--purple-ink);}
+  a{color:var(--purple);text-decoration:none;border-bottom:1px solid var(--line);}
+  .src{font-size:9px;}
   ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;}
   ol.steps>li{counter-increment:s;display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line);break-inside:avoid;}
   ol.steps>li:last-child{border-bottom:0;}
@@ -76,12 +78,13 @@
   <section>
     <h2>Benodigde kit</h2>
     <ul>
-      <li><strong>2× ESP32 dev board</strong> (ESP32-WROOM DevKitC) + USB-kabels.</li>
-      <li><strong>USB logic analyzer</strong> (8-kanaals, 24 MHz) + PulseView/sigrok — heeft een 1-Wire-decoder.</li>
-      <li><strong>Multimeter</strong> — pinnen vinden en busspanning meten.</li>
-      <li><strong>RJ-breakout</strong> (RJ11/RJ12 → schroefterminal) + patchkabel. Neem 6P én 6P6C mee.</li>
-      <li><strong>4,7 kΩ</strong> weerstand (pull-up), dupont-draad, breadboard.</li>
-      <li><em>optioneel:</em> <strong>DS9490R</strong> USB-1-Wire-adapter (om met Keiser's MIT-library een echte chip te valideren).</li>
+      <li><strong>2× ESP32 dev board</strong> — ESP32-WROOM (CP2102) + USB-kabels. <span class="src"><a href="https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/esp32-wifi-and-bluetooth-board-cp2102">tinytronics.nl</a></span></li>
+      <li><strong>USB logic analyzer</strong> — 8-kanaals, 24 MHz (LOGIC8) + gratis PulseView/sigrok (1-Wire-decoder). <span class="src"><a href="https://www.tinytronics.nl/en/tools-and-mounting/tools/measuring/oscilloscopes-and-logic-analyzers/logic-analyzer-8-channel-usb">tinytronics.nl</a></span></li>
+      <li><strong>Logic level converter</strong> — 3,3 V ↔ 5 V, 4-kanaals bi-directioneel. Alleen nodig als de bus 5 V blijkt; open-drain, past bij 1-Wire. <span class="src"><a href="https://www.tinytronics.nl/en/communication-and-signals/level-converters/spi-i2c-uart-bi-directional-logic-level-converter-4-channel">tinytronics.nl</a></span></li>
+      <li><strong>RJ11/RJ12-breakout</strong> — 6P6C naar schroefterminal + patchkabel. <span class="src"><a href="https://www.winford.com/products/brk6p6c4b.php">winford.com</a> · goedkoper via AliExpress</span></li>
+      <li><strong>Multimeter</strong> — pinnen vinden + busspanning meten (elke multimeter).</li>
+      <li><strong>4,7 kΩ weerstand, dupont-draad, breadboard</strong> — elke elektronica-shop / starterkit.</li>
+      <li><em>optioneel:</em> <strong>DS9490R</strong> USB-1-Wire-adapter (echte chip valideren met Keiser's MIT-library). <span class="src"><a href="https://www.ibuttonlink.com/products/ds9490r">ibuttonlink.com</a> · datasheet <a href="https://www.analog.com/en/products/ds9490.html">analog.com</a></span></li>
       <li>🔑 <strong>Eén echte Keiser eChip</strong> — via Alwin/Keiser. Dé enabler voor stap 2-4.</li>
     </ul>
   </section>

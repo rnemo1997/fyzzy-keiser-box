@@ -17,12 +17,12 @@ Fyzzy komt. Dit mapje bevat alles om op de testlocatie te beginnen.
 | `echip-parser.js` | Node-parser-scaffold: ruwe pagina's → `MachineSet` (draait straks op de Bridge). |
 
 ## Boodschappenlijst (kit)
-- 2× **ESP32 dev board** (ESP32-WROOM DevKitC o.i.d.), + 2 USB-kabels.
-- **USB logic analyzer** (8-kan, 24 MHz "Saleae-kloon") + **PulseView/sigrok** (heeft 1-Wire-decoder).
-- **Multimeter**.
-- **RJ-breakout** (RJ11/RJ12 → schroefterminal) + passende patchkabel. Neem 6P (RJ11) én 6P6C (RJ12) mee.
-- **4,7 kΩ** weerstand (pull-up), dupont-draad, breadboard.
-- *(optioneel)* **DS9490R** USB-1-Wire-adapter — om met Keiser's eigen MIT-library een echte chip te valideren.
+- 2× **ESP32 dev board** — ESP32-WROOM (CP2102) + 2 USB-kabels — https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/esp32-wifi-and-bluetooth-board-cp2102
+- **USB logic analyzer** — 8-kan, 24 MHz (LOGIC8) + gratis **PulseView/sigrok** (1-Wire-decoder) — https://www.tinytronics.nl/en/tools-and-mounting/tools/measuring/oscilloscopes-and-logic-analyzers/logic-analyzer-8-channel-usb
+- **Logic level converter** 3,3 V ↔ 5 V, 4-kanaals bi-directioneel — alleen nodig als de bus 5 V blijkt (open-drain, past bij 1-Wire) — https://www.tinytronics.nl/en/communication-and-signals/level-converters/spi-i2c-uart-bi-directional-logic-level-converter-4-channel
+- **RJ11/RJ12-breakout** naar schroefterminal (6P6C) + patchkabel — https://www.winford.com/products/brk6p6c4b.php (goedkoper via AliExpress)
+- **Multimeter** (elke multimeter) + **4,7 kΩ** weerstand, dupont-draad, breadboard (elke elektronica-shop/starterkit).
+- *(optioneel)* **DS9490R** USB-1-Wire-adapter — echte chip valideren met Keiser's MIT-library — https://www.ibuttonlink.com/products/ds9490r (datasheet: https://www.analog.com/en/products/ds9490.html)
 - 🔑 **Eén echte Keiser eChip** — via Alwin/Keiser. Zonder chip: wél pinout/idle meten, níét het schrijf-protocol opnemen.
 
 ## ⚠️ Veiligheid eerst — vóór je een ESP32 aansluit
