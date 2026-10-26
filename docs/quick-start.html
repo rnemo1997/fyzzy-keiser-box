@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fyzzy Bridge — Quick-Start</title>
+<meta name="description" content="On-site quick-start guide for installing a Fyzzy Bridge in a practice. Editable, version-controlled source — print to A4 PDF.">
+<style>
+  :root {
+    --purple: #6B2D8E;
+    --purple-ink: #4A1E63;
+    --ink: #1A1523;
+    --muted: #6B6577;
+    --line: #E6E1EC;
+    --amber-bg: #FBF3E2;
+    --amber-border: #E0B872;
+    --amber-ink: #8A5A10;
+    --tint: #F4EEF8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 18mm 16mm;
+    margin: 0 auto;
+    position: relative;
+  }
+  .page + .page { border-top: 1px dashed var(--line); }
+  header.brand { display: flex; justify-content: space-between; align-items: flex-start; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo .mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--purple), #9B4FC7);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 18px;
+  }
+  .logo .name { font-weight: 800; font-size: 17px; letter-spacing: -0.2px; }
+  .logo .slogan { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+  .doc-ref { text-align: right; font-size: 9px; color: var(--muted); letter-spacing: 0.4px; text-transform: uppercase; }
+  .doc-ref strong { color: var(--purple); display: block; letter-spacing: 1px; }
+  h1 { font-size: 28px; margin: 22px 0 2px; letter-spacing: -0.5px; }
+  .lede { color: var(--purple); font-weight: 600; font-size: 13px; margin: 0 0 14px; }
+  p { margin: 0 0 10px; }
+  .intro { color: #2C2636; }
+  .callout {
+    border-left: 3px solid var(--purple);
+    background: var(--tint);
+    padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 14px 0;
+  }
+  .callout.amber { border-left-color: var(--amber-border); background: var(--amber-bg); }
+  .callout .k { font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--purple-ink); }
+  .callout.amber .k { color: var(--amber-ink); }
+  .callout p { margin: 4px 0 0; font-size: 10.5px; }
+  .section-k { font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin: 20px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 5px; }
+  .box-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .box-item { border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px; }
+  .box-item .qty { color: var(--purple); font-weight: 800; font-size: 11px; }
+  .box-item .what { font-weight: 700; font-size: 11.5px; margin-top: 2px; }
+  .box-item .sub { color: var(--muted); font-size: 9.5px; margin-top: 2px; }
+  ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+  ol.steps > li { counter-increment: step; display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  ol.steps > li:last-child { border-bottom: 0; }
+  ol.steps > li::before {
+    content: counter(step); flex: 0 0 auto;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--purple); color: #fff; font-weight: 800; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .step-body h3 { margin: 2px 0 3px; font-size: 12.5px; }
+  .step-body p { margin: 0; font-size: 10.5px; color: #342E40; }
+  code, .kbd { font-family: var(--mono); font-size: 10px; background: var(--tint); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--purple-ink); }
+  .trouble { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  .trouble h4 { margin: 0 0 3px; font-size: 11px; }
+  .trouble p { margin: 0; font-size: 10px; color: #342E40; }
+  footer.pg { position: absolute; left: 16mm; right: 16mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+  @media screen { body { background: #ECE8F0; padding: 20px 0; } .page { background: #fff; box-shadow: 0 2px 16px rgba(0,0,0,.12); margin-bottom: 20px; } }
+  @media print {
+    @page { size: A4; margin: 0; }
+    .page { box-shadow: none; margin: 0; }
+    .page + .page { border-top: 0; page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────── PAGE 1 ───────────────────────── -->
+<section class="page">
+  <header class="brand">
+    <div class="logo">
+      <div class="mark">F</div>
+      <div>
+        <div class="name">Fyzzy</div>
+        <div class="slogan">Health &amp; Performance Platform</div>
+      </div>
+    </div>
+    <div class="doc-ref"><strong>Quick-Start Guide</strong>Fyzzy Bridge<br>Ref. FYZZY-BRIDGE-01</div>
+  </header>
+
+  <h1>Fyzzy Bridge</h1>
+  <p class="lede">From box to live data in about 10 minutes.</p>
+  <p class="intro">The Fyzzy Bridge connects your local Keiser A400 hub to your Fyzzy platform. Once running, every set trained on a Keiser machine flows straight into the client's record in Fyzzy. No manual sync, no extra work.</p>
+
+  <div class="callout">
+    <div class="k">Already linked to your practice</div>
+    <p>Your Bridge is pre-linked to your Fyzzy practice before we ship it. All you do on-site is enter your Keiser Hub login once in the Fyzzy app, then give the Bridge your WiFi.</p>
+  </div>
+
+  <div class="section-k">What's in the box</div>
+  <div class="box-grid">
+    <div class="box-item"><div class="qty">1×</div><div class="what">Fyzzy Bridge</div><div class="sub">Ready to run</div></div>
+    <div class="box-item"><div class="qty">1×</div><div class="what">microSD card</div><div class="sub">32 GB, pre-installed</div></div>
+    <div class="box-item"><div class="qty">1×</div><div class="what">Ethernet cable</div><div class="sub">1 m, for the Keiser hub</div></div>
+    <div class="box-item"><div class="qty">1×</div><div class="what">This guide</div><div class="sub">You are here.</div></div>
+  </div>
+
+  <div class="callout amber">
+    <div class="k">Power supply arrives separately</div>
+    <p>The USB-C power supply ships in a second parcel with the plug type for your country. You need both parcels to run the Bridge. If the power supply hasn't arrived yet, please wait for it before continuing.</p>
+  </div>
+
+  <div class="section-k">Setup at a glance</div>
+  <ol class="steps">
+    <li><div class="step-body">
+      <h3>In the Fyzzy app: set the Keiser Hub login</h3>
+      <p>Open the Fyzzy app and go to <strong>Profile → Practice settings → Keiser → Fyzzy Bridge</strong>. Under <strong>Keiser Hub login</strong>, enter the email and password you use to sign in to your Keiser hub, then tap <strong>Save</strong>. Fyzzy stores these encrypted and pushes them to your Bridge automatically. You only do this once per practice — if it's already saved, skip to step 2.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>Power the Bridge on with the power cable only</h3>
+      <p>Plug the USB-C power supply into the Bridge and into a wall outlet. <em>Do not connect the Ethernet cable yet.</em> The Bridge boots automatically; there is no on/off switch. Give it about a minute. A steady red LED and a flickering green LED confirm it is running.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>Connect your phone or laptop to the Bridge's setup WiFi</h3>
+      <p>Open your device's WiFi settings. You should see a network called <code>Fyzzy-Bridge-Setup</code>. Connect to it with the password <code>fyzzysetup</code>. If you don't see it yet, wait another 30 seconds — the Bridge is still finishing its boot.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>The Fyzzy setup page opens automatically</h3>
+      <p>A setup page should pop up as soon as you join the network. If nothing opens, open a browser and go to <code>http://10.42.0.1</code>.</p>
+    </div></li>
+  </ol>
+
+  <footer class="pg"><span>Fyzzy Bridge · Quick-start guide · Page 1 of 2</span><span>Fyzzy B.V. · info@fyzzy.nl · fyzzy.nl</span></footer>
+</section>
+
+<!-- ───────────────────────── PAGE 2 ───────────────────────── -->
+<section class="page">
+  <header class="brand">
+    <div class="logo"><div class="mark">F</div><div><div class="name">Fyzzy Bridge</div><div class="slogan">Quick-start guide</div></div></div>
+    <div class="doc-ref">Page 2 of 2</div>
+  </header>
+
+  <div class="section-k">Finish the setup</div>
+  <ol class="steps" start="5">
+    <li><div class="step-body">
+      <h3>Pick your practice's WiFi network</h3>
+      <p>On the setup page you'll see a list of nearby WiFi networks. Choose the one the Bridge should use to reach the internet — the same WiFi your practice normally uses. Enter the password and tap <strong>Connect</strong>.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>The Bridge restarts and comes online</h3>
+      <p>The Bridge saves your WiFi, restarts once, and comes online in Fyzzy within about a minute. The setup WiFi (<code>Fyzzy-Bridge-Setup</code>) disappears when this is done — your phone drops from it, which is expected. Reconnect to your normal WiFi.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>Now connect the Keiser Ethernet cable</h3>
+      <p>Plug the included Ethernet cable into the Bridge (the port next to the USB-C connector) and into a free port on your Keiser hub or its network switch. The Bridge starts reading Keiser data immediately.</p>
+    </div></li>
+    <li><div class="step-body">
+      <h3>Verify in Fyzzy</h3>
+      <p>In the app: <strong>Profile → Practice settings → Keiser → Fyzzy Bridge</strong>. On the web: <strong>Settings → Connect Keiser &amp; machines</strong>. Your Bridge should show as <strong>online</strong>, with <strong>Hub connected</strong>. Have a client train one set on any Keiser machine and refresh — the session should appear within a minute.</p>
+    </div></li>
+  </ol>
+
+  <div class="section-k">Troubleshooting</div>
+  <div class="trouble">
+    <div>
+      <h4>I don't see the Fyzzy-Bridge-Setup network</h4>
+      <p>Wait one full minute after powering on, then toggle your WiFi off and on. If it still doesn't appear, unplug the Bridge, wait 10 seconds, and plug it back in.</p>
+    </div>
+    <div>
+      <h4>The setup page doesn't open automatically</h4>
+      <p>Open a browser and go to <code>http://10.42.0.1</code>. If your browser forces HTTPS, type <code>http://</code> in front of the address.</p>
+    </div>
+    <div>
+      <h4>The Bridge shows "Offline" in Fyzzy</h4>
+      <p>The Bridge can't reach the internet. Check your practice WiFi is up. If the WiFi password changed since setup, restart the Bridge (unplug power) and repeat the WiFi setup from step 3.</p>
+    </div>
+    <div>
+      <h4>"Hub unreachable": no Keiser data</h4>
+      <p>The Bridge is online but can't see your Keiser hub. Check the Ethernet cable is plugged in at both ends and that the Keiser hub itself is running (Keiser machines online).</p>
+    </div>
+  </div>
+
+  <div class="section-k">Need help?</div>
+  <p style="font-size:10.5px;">Email us at <strong>info@fyzzy.nl</strong> — include your practice name so we know which Bridge to check. We can look at your Bridge remotely and usually resolve issues within one business day.</p>
+
+  <div class="callout">
+    <div class="k">Two parcels, one setup</div>
+    <p>Your Fyzzy Bridge and its power supply ship separately. You need both to complete the setup. Once you have both, allow about 10 minutes and follow the eight steps in this guide.</p>
+  </div>
+
+  <footer class="pg"><span>Fyzzy Bridge · Quick-start guide · v1.1 · Page 2 of 2</span><span>Fyzzy B.V. · info@fyzzy.nl · fyzzy.nl</span></footer>
+</section>
+
+</body>
+</html>
