@@ -60,3 +60,7 @@ Tip: GND = pin met 0 V t.o.v. machinechassis; dataline = idle-hoog (~3,3/5 V) me
 - Keiser MIT-library (bron voor de byte-layout): https://github.com/KeiserCorp/Keiser.Air.eChip.WebUSB
 - OneWireHub (slave-emulatie): https://github.com/orgua/OneWireHub
 - Arduino OneWire (master): https://github.com/PaulStoffregen/OneWire
+- DS9490R USB-1-Wire-adapter (alléén nodig voor de optionele chip-validatie; onze
+  ESP32 doet 1-Wire native): https://www.analog.com/en/products/ds9490.html
+  — NB: Maxim is overgenomen door **Analog Devices**, dus de maximintegrated.com-links
+  in Keiser's docs (DS9490 + de AN5705 1-Wire-appnote/drivers) wijzen nu naar analog.com.
