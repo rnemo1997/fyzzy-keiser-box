@@ -29,7 +29,21 @@ export interface PortalHandle {
  * so callers can then continue the normal lifecycle. Does NOT gate on anything — use
  * maybeRunSetupPortal() for the boot-time "only when there's no uplink" decision.
  */
+// At most one portal is ever open — it binds :80. The boot flow
+// (maybeRunSetupPortal) and the self-heal watchdog (maybeOpenRecoveryPortal)
+// both call startSetupPortal; without this guard they each bind :80, and while
+// the uplink is down the first never closes → the second loops on EADDRINUSE
+// forever and the box can't self-recover (Leeuwarden 4-11).
+let currentPortal: PortalHandle | null = null;
+
+/** True when a setup/recovery portal is already open. */
+export function isSetupPortalOpen(): boolean {
+  return currentPortal !== null;
+}
+
 export async function startSetupPortal(): Promise<PortalHandle> {
+  if (currentPortal) return currentPortal; // reuse — never double-bind :80
+
   await startAp();
 
   let resolveOnline: () => void = () => {};
@@ -37,10 +51,18 @@ export async function startSetupPortal(): Promise<PortalHandle> {
   let closed = false;
 
   const server = http.createServer((req, res) => handle(req, res, resolveOnline));
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(config.setup.portalPort, '0.0.0.0', () => resolve());
-  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(config.setup.portalPort, '0.0.0.0', () => resolve());
+    });
+  } catch (e) {
+    // Binding failed (e.g. :80 already held) — don't leave the AP up; tear down
+    // and rethrow so the caller can back off instead of leaking state.
+    server.close();
+    await stopAp().catch(() => {});
+    throw e;
+  }
   log.info(`setup portal on :${config.setup.portalPort} — connect to WiFi "${config.setup.apSsid}" (pw "${config.setup.apPassword}") and open http://${config.setup.apIp}`);
 
   // Background watcher: if the setup radio gets a real uplink without a /connect
@@ -58,9 +80,12 @@ export async function startSetupPortal(): Promise<PortalHandle> {
     clearInterval(poll);
     await new Promise<void>((resolve) => server.close(() => resolve()));
     await stopAp();
+    if (currentPortal === portalHandle) currentPortal = null;
   };
 
-  return { whenOnline, stop };
+  const portalHandle: PortalHandle = { whenOnline, stop };
+  currentPortal = portalHandle;
+  return portalHandle;
 }
 
 /**

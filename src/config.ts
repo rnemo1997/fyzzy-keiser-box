@@ -59,6 +59,12 @@ export const config = {
     // Self-heal: if an enrolled box hasn't reached the Fyzzy cloud for this long,
     // re-open the setup AP so someone on-site can fix the WiFi without SSH/console.
     recoveryAfterMs: Number(process.env.SETUP_RECOVERY_AFTER_MS || 300_000), // 5 min
+    // Unattended backstop: if the box STILL hasn't reached the cloud after this
+    // long (the on-site portal didn't help, or nobody is there), reboot to
+    // self-recover — a reboot clears a stuck WiFi driver / wedged process / held
+    // port, which is exactly what a manual power-cycle does (Leeuwarden 4-11).
+    // Rate-limited to once per this interval so it can't reboot-loop.
+    rebootAfterMs: Number(process.env.SETUP_REBOOT_AFTER_MS || 2_700_000), // 45 min
   },
 
   // mDNS service type advertised on the LAN for app discovery.

@@ -277,6 +277,29 @@ async function heartbeatTick() {
   }
 
   await maybeOpenRecoveryPortal();
+  await maybeSelfRebootBackstop();
+}
+
+/**
+ * Unattended backstop (Leeuwarden 4-11): the on-site recovery portal only helps
+ * when someone is there to pick a WiFi. If an enrolled box still hasn't reached
+ * the Fyzzy cloud after `rebootAfterMs`, reboot — that clears a stuck WiFi
+ * driver, a wedged process or a held port (what a manual power-cycle did) and
+ * lets first-boot enroll + WireGuard come up clean. Rate-limited so it can't
+ * reboot-loop: at most once per `rebootAfterMs`, and `lastCloudOkAt` resets at
+ * boot so the timer restarts each cycle.
+ */
+async function maybeSelfRebootBackstop(): Promise<void> {
+  if (!loadState().deviceSecret) return; // not enrolled yet → boot/recovery portal owns this
+  const offlineMs = Date.now() - lastCloudOkAt;
+  if (offlineMs < config.setup.rebootAfterMs) return;
+
+  const lastReboot = loadState().lastSelfRebootAt ?? 0;
+  if (Date.now() - lastReboot < config.setup.rebootAfterMs) return;
+
+  saveState({ lastSelfRebootAt: Date.now() });
+  log.warn(`no Fyzzy cloud contact for ${Math.round(offlineMs / 60_000)}m — unattended reboot to self-recover`);
+  await reboot();
 }
 
 /**
