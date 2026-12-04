@@ -129,6 +129,22 @@ export class CloudLink {
     if (!res.ok) throw new Error(`presence HTTP ${res.status}`);
   }
 
+  /** #206: send finished A400 set traces (100 Hz position/velocity/force). */
+  async postTraces(traces: unknown[]): Promise<void> {
+    const st = loadState();
+    if (!st.cloud) return; // not linked yet
+    const res = await fetch(this.url('/api/bridge/traces'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Uid': st.deviceUid,
+        'X-Device-Secret': st.deviceSecret,
+      },
+      body: JSON.stringify({ traces }),
+    });
+    if (!res.ok) throw new Error(`traces HTTP ${res.status}`);
+  }
+
   /** Sync the Hub's machine inventory so Fyzzy can auto-create machines. */
   async postMachines(machines: unknown[]): Promise<void> {
     const st = loadState();

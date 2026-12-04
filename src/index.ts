@@ -10,6 +10,7 @@ import { startProvisioningServer } from './provisioning/server.js';
 import { CloudLink } from './cloud/link.js';
 import { KeiserApolloClient } from './hub/apolloClient.js';
 import { enqueue } from './buffer/db.js';
+import { TraceCollector } from './hub/traces.js';
 import { startAutoUpdate, checkAndUpdate } from './update/updater.js';
 import { runEnrollOnce } from './remote/enroll.js';
 import { syncAuthorizedKeysOnce } from './remote/authkeys.js';
@@ -333,6 +334,25 @@ async function maybeOpenRecoveryPortal(): Promise<void> {
   }
 }
 
+// #206/#145: per-set 100 Hz traces, sent once a set has gone quiet.
+const traces = new TraceCollector();
+
+async function flushTraces(): Promise<void> {
+  const due = traces.due();
+  // Small batches: a long set is ~100 kB gzipped.
+  for (let i = 0; i < due.length; i += 5) {
+    const batch = due.slice(i, i + 5);
+    try {
+      await cloud.postTraces(batch.map((d) => d.payload));
+      for (const d of batch) traces.markSent(d.key, d.rows);
+      log.info(`traces: sent ${batch.length} set(s)`);
+    } catch (e: any) {
+      log.warn(`traces: ${e.message} — will retry`);
+      return;
+    }
+  }
+}
+
 async function collectorTick() {
   const st = loadState();
   if (st.lifecycle !== 'running' || collecting) return;
@@ -341,6 +361,7 @@ async function collectorTick() {
     await ensureHubLogin();
     await runBackfillAndReconcile();
     await cloud.flushOutbox();
+    await flushTraces();
   } finally {
     collecting = false;
   }
@@ -492,7 +513,12 @@ async function runBackfillAndReconcile() {
 /** Export [from,to] as one call; on a 504 (range too large) split in half and retry. */
 async function exportRange(from: Date, to: Date, deviceUid: string, live = false): Promise<void> {
   try {
-    const { reps } = await hub.exportWorkoutSets(toHubLocal(from), toHubLocal(to));
+    const { reps, timeSeriesCsv } = await hub.exportWorkoutSets(toHubLocal(from), toHubLocal(to));
+    // #206: only the live tail feeds the traces — re-parsing a whole day's
+    // time series every reconcile would cost the Pi a lot for nothing new.
+    if (live) {
+      try { traces.absorb(reps, timeSeriesCsv); } catch (e: any) { log.warn(`traces absorb: ${e.message}`); }
+    }
     if (reps.length > 0) {
       enqueue('reps', { from: from.toISOString(), to: to.toISOString(), deviceUid, reps });
       log.info(`export ${from.toISOString().slice(11, 16)}–${to.toISOString().slice(11, 16)}: ${reps.length} reps`);
