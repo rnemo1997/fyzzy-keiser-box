@@ -1,7 +1,11 @@
 # A300 eChip PoC — test-kit & recon
 
+> **Projectcontext voor nieuwe Claude-sessie:** `CLAUDE.md` in deze map. Bevat alle beslissingen, de huidige architectuur (ESP32-POE per A300 → POE-switch → Bridge), hardware-inventaris, status 16-11-2026, werkregels, en volgende stappen. **Lees dat eerst.**
+>
 > **Volledige projectgids:** `a300-project-guide.html` → `voorstellen/mijnfysio-docs/Fyzzy-A300-Projectgids.pdf`
-> (waarom, architectuur, wat kopen met links, wat bouwen, de fasen, risico's). Deze README is de beknopte repo-referentie.
+> (waarom, originele architectuur, wat kopen met links, wat bouwen, de fasen, risico's). Deze README is de beknopte repo-referentie.
+>
+> **Uitrol/productisatie** (eigen PCB, batterij vs. voeding uit de poort, sniffen vs. emuleren, P1-kastje) staat in de projectgids **§8 — Fase 2**. Let op: het eindbeeld is 16-11 bijgesteld naar ESP32-POE-per-machine (zie `CLAUDE.md` §2-3).
 
 Doel: bewijzen dat we de **Keiser A300** via de RJ/1-Wire-poort kunnen uitlezen
 (en uiteindelijk de eChip kunnen **emuleren**), zodat de data net als de A400 in

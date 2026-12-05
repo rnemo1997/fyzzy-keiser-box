@@ -66,7 +66,7 @@
 
   <header class="brand">
     <div class="logo"><img src="logo-fyzzy.svg" alt="Fyzzy"><div class="slogan">Health &amp; Performance Platform</div></div>
-    <div class="doc-ref"><strong>Projectgids</strong>Keiser A300 → Fyzzy<br>Intern — v1.0</div>
+    <div class="doc-ref"><strong>Projectgids</strong>Keiser A300 → Fyzzy<br>Intern — v1.1</div>
   </header>
 
   <h1>Keiser A300 → Fyzzy</h1>
@@ -160,7 +160,52 @@
   </section>
 
   <section>
-    <h2>8 · Referenties</h2>
+    <h2>8 · Fase 2 — productisatie &amp; uitrol</h2>
+    <p>Zodra de PoC (F1–F4) werkt, is dit de weg naar <strong>één kastje per machine</strong>. De twee beslissingen hieronder bepalen het hele ontwerp — en de eerste is gewoon een meting die je met de kit al kunt doen.</p>
+
+    <div class="callout">
+      <div class="k">8.1 · De sleutelmeting — levert de poort stroom?</div>
+      <p>Net zoals de <strong>P1-poort</strong> in een meterkast zélf 5 V levert (dáárom zijn P1-dongles stekkerloos), is dé vraag of de A300-RJ <strong>Vcc</strong> levert of alleen data + GND. Meet dit al in <strong>F0</strong> (multimeter op de pinnen).</p>
+      <p style="margin-top:6px;"><strong>• Wél Vcc</strong> → stekkerloze dongle, géén batterij nodig — precies een P1-kastje. <br><strong>• Geen Vcc</strong> → batterij of externe voeding nodig → zie 8.3.</p>
+      <p style="margin-top:6px;font-size:9px;color:var(--muted);">NB: 1-Wire kan de chip <em>parasitair</em> voeden via de datalijn, maar dat is µA/mA — bij lange na niet genoeg voor een ESP32 (80–240 mA, WiFi-piek ~500 mA). Parasitair voeden van de ESP32 kan dus niet.</p>
+    </div>
+
+    <h3>8.2 · Kernkeuze — sniffen vs. emuleren</h3>
+    <p>Dit raakt zowel de stroom als de datakwaliteit:</p>
+    <table>
+      <tr><th></th><th>Sniffen (fysieke chip blijft)</th><th>Emuleren (geen chip)</th></tr>
+      <tr><td><strong>Stroom</strong></td><td>laag — mag <strong>slapen</strong> tot er busactiviteit is (wake-on-GPIO)</td><td>hoog — moet <strong>continu</strong> real-time op de bus reageren</td></tr>
+      <tr><td><strong>Batterij</strong></td><td>maanden haalbaar (light-sleep + BLE)</td><td>dagen, tenzij externe voeding</td></tr>
+      <tr><td><strong>Cliënt-identiteit</strong></td><td>✅ de chip ís de cliënt → je weet wie traint</td><td>❌ één emul-chip per machine → alleen wélke machine (tenzij app-check-in)</td></tr>
+      <tr><td><strong>UX</strong></td><td>cliënt blijft z'n chip gebruiken</td><td>geen chip meer nodig</td></tr>
+    </table>
+    <div class="callout green">
+      <div class="k">Aanbeveling</div>
+      <p>Voor Fyzzy (alles is per-cliënt) weegt <strong>identiteit</strong> zwaar — dat pleit voor <strong>sniffen</strong> als veilige default: lees de chip van de cliënt, slaap ertussenin, push de set. Emuleren kan later als "geen chip"-upgrade, gekoppeld aan de app-check-in (hetzelfde idee als het "onbekende machine"-concept in de oefenzaal). De huidige scaffolds dekken beide paden.</p>
+    </div>
+
+    <h3>8.3 · Voeding (als er geen Vcc is)</h3>
+    <p>De grote stroomvreter is <strong>WiFi</strong>. Oplossing: praat niet via WiFi maar via <strong>BLE</strong> met de Bridge.</p>
+    <ul>
+      <li>ESP32-C3 in <strong>light-sleep</strong>, wakker op 1-Wire-activiteit → leest de set → <strong>BLE-burst</strong> naar de Bridge (de Pi die er toch al staat, als BLE-hub voor de zaal) → slaapt weer.</li>
+      <li>Dat haalt het verbruik van "dagen" naar <strong>maanden</strong> op bijv. een <strong>18650 Li-ion</strong> (~3000 mAh). Personeel laadt/wisselt periodiek, of je zet een USB-laadpunt.</li>
+      <li>Sluit naadloos aan op de bestaande architectuur <em>(ESP32 dom → Bridge → Fyzzy)</em> — alleen BLE i.p.v. WiFi als transport.</li>
+    </ul>
+
+    <h3>8.4 · Eigen PCB (gefaseerd)</h3>
+    <ul>
+      <li><strong>Chip:</strong> van de ESP32-WROOM naar een <strong>ESP32-C3</strong> (of -S3) — goedkoper, zuiniger, WiFi+BLE. Voor batterij is -C3 met BLE ideaal.</li>
+      <li><strong>Op de print:</strong> MCU-module, RJ11/RJ12-jack, 1-Wire-interface (level-shifter of <code>DS2480B</code> bij een 5 V-bus), power-management (buck + Li-ion-lader bij batterij), statusled.</li>
+      <li><strong>Fab:</strong> JLCPCB/PCBWay incl. assembly — voor één praktijk (~10–30 machines) spotgoedkoop; reken op een paar iteraties.</li>
+      <li><strong>Volgorde:</strong> eerst de PoC op dev-boards valideren (Vcc? sniffen/emuleren?), <strong>dán</strong> pas de PCB ontwerpen — niet andersom.</li>
+    </ul>
+
+    <h3>8.5 · Behuizing — P1-vormfactor</h3>
+    <p>Goede referentie om na te maken (HomeWizard P1, slimme-meter-dongles): klein kastje, RJ-stekker, klikt op de poort. Verschil: P1 is stekkerloos <em>omdat</em> de meter voedt — jouw kastje wordt óf hetzelfde (bij Vcc), óf een kastje mét batterij/laadpoort. Mechanisch leen je het concept 1-op-1.</p>
+  </section>
+
+  <section>
+    <h2>9 · Referenties</h2>
     <ul>
       <li>Keiser dev-docs (eChip/WebUSB): <code>dev.keiser.com/air/echip</code></li>
       <li>Keiser Chip System manual (Rev I) + PC Software manual (CSV-datamodel): <code>manuals.keiser.com/Software/E-Card/</code></li>
@@ -170,7 +215,7 @@
     </ul>
   </section>
 
-  <footer><span>Keiser A300 → Fyzzy · Projectgids · v1.0 · intern</span><span>Fyzzy B.V. · info@fyzzy.nl · fyzzy.nl</span></footer>
+  <footer><span>Keiser A300 → Fyzzy · Projectgids · v1.1 · intern</span><span>Fyzzy B.V. · info@fyzzy.nl · fyzzy.nl</span></footer>
 </div>
 </body>
 </html>
