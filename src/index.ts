@@ -247,8 +247,13 @@ async function heartbeatTick() {
     if (reply.sync) {
       // Web asked for a catch-up sync: rewind the export watermark so the next
       // collector run re-exports [from .. now], then kick it off immediately.
-      log.info(`sync command received — re-export from ${reply.sync.from}`);
-      saveState({ lastExportTo: reply.sync.from });
+      // Only ever REWIND. The cloud's `from` is "last session it has", which can
+      // lie AFTER our watermark when we still owe history (Hub unreachable for a
+      // day, EMFysio 7-12): moving forward would skip those days for good.
+      const cur = loadState().lastExportTo;
+      const rewind = !cur || new Date(reply.sync.from).getTime() < new Date(cur).getTime();
+      log.info(`sync command received — re-export from ${rewind ? reply.sync.from : `${cur} (own watermark is older than ${reply.sync.from})`}`);
+      if (rewind) saveState({ lastExportTo: reply.sync.from });
       collectorTick().catch((e) => log.warn('collector', e.message));
       // Same tap also refreshes the machine inventory, so "Sync nu" fills the
       // machine list on demand instead of waiting for the hourly tick (Nemo 22-10).
