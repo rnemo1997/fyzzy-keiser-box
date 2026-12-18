@@ -129,6 +129,22 @@ export class CloudLink {
     if (!res.ok) throw new Error(`presence HTTP ${res.status}`);
   }
 
+  /** A300 boards: their status and the reps they reported since last time. */
+  async postA300(boards: unknown[]): Promise<void> {
+    const st = loadState();
+    if (!st.cloud) return; // not linked yet
+    const res = await fetch(this.url('/api/bridge/a300'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Uid': st.deviceUid,
+        'X-Device-Secret': st.deviceSecret,
+      },
+      body: JSON.stringify({ boards }),
+    });
+    if (!res.ok) throw new Error(`a300 HTTP ${res.status}`);
+  }
+
   /** #206: send finished A400 set traces (100 Hz position/velocity/force). */
   async postTraces(traces: unknown[]): Promise<void> {
     const st = loadState();

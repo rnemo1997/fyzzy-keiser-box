@@ -11,6 +11,7 @@ import { CloudLink } from './cloud/link.js';
 import { KeiserApolloClient } from './hub/apolloClient.js';
 import { enqueue } from './buffer/db.js';
 import { TraceCollector } from './hub/traces.js';
+import { startA300 } from './a300/boards.js';
 import { startAutoUpdate, checkAndUpdate } from './update/updater.js';
 import { runEnrollOnce } from './remote/enroll.js';
 import { syncAuthorizedKeysOnce } from './remote/authkeys.js';
@@ -103,6 +104,13 @@ async function main() {
 
   // Near-instant presence loop (who is on which machine right now).
   setInterval(() => presenceTick().catch((e) => log.warn('presence', e.message)), 5_000);
+
+  // A300 boards on our networks: pass their reps on as they happen. Works
+  // whether or not there is a Keiser Hub (an A300-only gym has none).
+  startA300(async (boards) => {
+    if (loadState().lifecycle !== 'running') throw new Error('not linked yet');
+    await cloud.postA300(boards);
+  });
 
   // Sync the Hub's machine inventory to Fyzzy so the practice never has to add
   // machines by hand (Nemo 22-10). Changes rarely → hourly, plus once on boot.
