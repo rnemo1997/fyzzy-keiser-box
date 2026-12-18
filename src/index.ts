@@ -11,7 +11,7 @@ import { CloudLink } from './cloud/link.js';
 import { KeiserApolloClient } from './hub/apolloClient.js';
 import { enqueue } from './buffer/db.js';
 import { TraceCollector } from './hub/traces.js';
-import { startA300 } from './a300/boards.js';
+import { startA300, configureA300 } from './a300/boards.js';
 import { startAutoUpdate, checkAndUpdate } from './update/updater.js';
 import { runEnrollOnce } from './remote/enroll.js';
 import { syncAuthorizedKeysOnce } from './remote/authkeys.js';
@@ -239,6 +239,7 @@ async function heartbeatTick() {
     // Cloud reachable → reset the self-heal timer. If a recovery AP was up (e.g.
     // the box got back online via ethernet), drop it now.
     lastCloudOkAt = Date.now();
+    configureA300(reply.a300);   // look for A300 boards only when this practice has (or is adding) one
     if (recoveryPortal) {
       log.info('cloud reachable again — closing recovery WiFi portal');
       recoveryPortal.stop().catch(() => {});

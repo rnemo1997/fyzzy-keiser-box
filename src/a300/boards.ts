@@ -3,10 +3,13 @@
 // networks, polls them a few times a second and passes the reps on to the
 // cloud, where a client who "logged in" on the machine sees them live.
 //
-// Finding a board: mDNS (_fyzzy-a300._tcp) by default. FYZZY_A300_HOSTS
-// (comma-separated ip or host[:port]) adds fixed addresses, and
-// FYZZY_A300_SWEEP=1 also probes the Bridge's own private /24s, for a site
-// where multicast does not reach the Bridge.
+// The cloud decides (with every heartbeat) whether this Bridge looks for
+// boards at all: only for a practice that added a board on the web, or is
+// adding one now. Then: mDNS (_fyzzy-a300._tcp), the addresses the cloud
+// knows, and, only while the practice is adding a board or an added board is
+// lost, a sweep of the Bridge's own private /24s. A Bridge at a practice
+// without an A300 never touches the network for this.
+// For development, FYZZY_A300_HOSTS / FYZZY_A300_SWEEP=1 switch it on locally.
 import os from 'node:os';
 import { Bonjour } from 'bonjour-service';
 import { logger } from '../util/log.js';
@@ -51,6 +54,26 @@ const FORGET_MS = 5 * 60_000;
 const MAX_QUEUE = 500;
 
 const boards = new Map<string, Board>();   // by host
+
+/** What the cloud last told this Bridge about A300 boards. */
+export interface A300Config { enabled: boolean; search: boolean; hosts: string[] }
+let cfg: A300Config = { enabled: false, search: false, hosts: [] };
+const envOn = !!process.env.FYZZY_A300_HOSTS || process.env.FYZZY_A300_SWEEP === '1';
+const enabled = (): boolean => cfg.enabled || envOn;
+let mdnsStarted = false;
+
+/** Called with every heartbeat reply. Off → forget the boards and stop polling. */
+export function configureA300(next: Partial<A300Config> | undefined): void {
+  const was = { on: enabled(), search: cfg.search, hosts: cfg.hosts.join(',') };
+  cfg = { enabled: !!next?.enabled, search: !!next?.search, hosts: (next?.hosts ?? []).filter((h) => typeof h === 'string' && /^[\w.:-]{3,80}$/.test(h)) };
+  if (!enabled()) {
+    if (boards.size) log.info('A300: switched off by the cloud');
+    boards.clear();
+    return;
+  }
+  if (!mdnsStarted) { mdnsStarted = true; browseMdns(); }
+  if (!was.on || (cfg.search && !was.search) || cfg.hosts.join(',') !== was.hosts) sweep().catch(() => {});
+}
 let post: ((reports: A300BoardReport[]) => Promise<void>) | null = null;
 let lastPostAt = 0;
 let posting = false;
@@ -92,9 +115,9 @@ function chipFrom(status: any): boolean | null {
 async function sweep(): Promise<void> {
   const hosts = new Set<string>();
   for (const h of (process.env.FYZZY_A300_HOSTS ?? '').split(',').map((s) => s.trim()).filter(Boolean)) hosts.add(h);
-  // Probing every address of the LAN is opt-in (FYZZY_A300_SWEEP=1): a Bridge
-  // at a practice without an A300 must not scan that practice's network.
-  const all = process.env.FYZZY_A300_SWEEP === '1';
+  if (!enabled()) return;
+  for (const h of cfg.hosts) hosts.add(h);
+  const all = cfg.search || process.env.FYZZY_A300_SWEEP === '1';
   for (const list of all ? Object.values(os.networkInterfaces()) : []) {
     for (const a of list ?? []) {
       // Private /24s only; never sweep a VPN or a public range.
@@ -116,7 +139,7 @@ function browseMdns(): void {
     const bonjour = new Bonjour();
     bonjour.find({ type: 'fyzzy-a300' }, (svc: any) => {
       const ip = (svc.addresses ?? []).find((a: string) => /^\d+\.\d+\.\d+\.\d+$/.test(a));
-      if (ip) probe(svc.port && svc.port !== 80 ? `${ip}:${svc.port}` : ip, 1500).catch(() => {});
+      if (ip && enabled()) probe(svc.port && svc.port !== 80 ? `${ip}:${svc.port}` : ip, 1500).catch(() => {});
     });
   } catch (e: any) {
     log.debug(`mdns browse unavailable: ${e.message}`);
@@ -196,7 +219,7 @@ async function flush(): Promise<void> {
 /** Start looking for boards and passing their reps on. `send` posts to the cloud. */
 export function startA300(send: (reports: A300BoardReport[]) => Promise<void>): void {
   post = send;
-  browseMdns();
+  if (envOn) { mdnsStarted = true; browseMdns(); }
   sweep().catch(() => {});
   setInterval(() => sweep().catch(() => {}), SWEEP_MS);
   setInterval(() => {

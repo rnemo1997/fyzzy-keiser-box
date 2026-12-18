@@ -29,6 +29,8 @@ export interface HeartbeatReply {
   /** Keiser Hub login pushed from Fyzzy (the practice set it there). Sent only
    *  when the box doesn't have it yet or it changed (see hubCredFp). */
   hubCredentials?: { email: string; password: string };
+  /** Whether this practice uses A300 boards and where to look for them; absent on an older cloud. */
+  a300?: { enabled: boolean; search: boolean; hosts: string[] };
   /** Cloud → Bridge commands to run against the Hub (e.g. create a Hub account
    *  for a client). Run via the Fyzzy support account; report back per command. */
   commands?: BridgeCmd[];
