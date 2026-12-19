@@ -16,7 +16,7 @@ import { startAutoUpdate, checkAndUpdate } from './update/updater.js';
 import { runEnrollOnce } from './remote/enroll.js';
 import { syncAuthorizedKeysOnce } from './remote/authkeys.js';
 import { maybeRunSetupPortal, runSetupPortalStandalone, startSetupPortal, type PortalHandle } from './provisioning/portal.js';
-import { reboot } from './provisioning/ap.js';
+import { hasUplink, reboot } from './provisioning/ap.js';
 import { logger } from './util/log.js';
 
 const log = logger('main');
@@ -44,6 +44,7 @@ let collecting = false;
 // on-site without SSH/console).
 let lastCloudOkAt = Date.now();
 let recoveryPortal: PortalHandle | null = null;
+let cloudOnlyOutageLogged = false;
 
 async function main() {
   const st = loadState();
@@ -239,6 +240,7 @@ async function heartbeatTick() {
     // Cloud reachable → reset the self-heal timer. If a recovery AP was up (e.g.
     // the box got back online via ethernet), drop it now.
     lastCloudOkAt = Date.now();
+    cloudOnlyOutageLogged = false;
     configureA300(reply.a300);   // look for A300 boards only when this practice has (or is adding) one
     if (recoveryPortal) {
       log.info('cloud reachable again — closing recovery WiFi portal');
@@ -330,6 +332,18 @@ async function maybeOpenRecoveryPortal(): Promise<void> {
   if (Date.now() - lastCloudOkAt < config.setup.recoveryAfterMs) return;
 
   const mins = Math.round((Date.now() - lastCloudOkAt) / 60_000);
+  // Only the cloud is silent, the internet itself works (18-12: the server
+  // restarted for 5 minutes) → the WiFi is fine and there is nothing to fix
+  // on-site. Opening the AP here takes wlan0 away from the uplink, so the box
+  // would cut its own connection and stay offline until the reboot backstop.
+  if (await hasUplink()) {
+    if (!cloudOnlyOutageLogged) {
+      log.warn(`no Fyzzy cloud contact for ${mins}m but the internet works — keeping the WiFi, waiting for the cloud`);
+      cloudOnlyOutageLogged = true;
+    }
+    return;
+  }
+  cloudOnlyOutageLogged = false;
   log.warn(`no Fyzzy cloud contact for ${mins}m — reopening "${config.setup.apSsid}" to fix the WiFi on-site`);
   try {
     recoveryPortal = await startSetupPortal();
